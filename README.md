@@ -149,3 +149,28 @@ code, or this repo.
 - Telegram channels are small broadcast lists. Short forwardable posts fit.
 - Everywhere: put the date and the source on the list. Say HELB is free.
   Trust comes from that, not from adverts.
+
+## Deployment: Cloudflare Pages (production target)
+
+GitHub is the code store. Production hosting is Cloudflare Pages.
+GitHub Pages stays live until the Cloudflare build is verified, then the
+GitHub Pages workflow should be retired.
+
+Switch steps (owner, about 3 minutes in the Cloudflare dashboard):
+1. Workers and Pages, Create, Pages tab, Connect to Git.
+2. Authorize GitHub and pick this repo (ssmurfgg04-gif/helb-tefa-checker-ke).
+3. Build settings: framework preset Astro (or None), build command
+   `npm run build`, output directory `dist`, root directory empty.
+4. Environment variable for the build (only when a custom domain is live):
+   `PUBLIC_SITE_URL=https://YOURDOMAIN` and `PUBLIC_BASE=/`
+   (today the defaults point at the GitHub Pages URL and must stay).
+5. Deploy. Verify the pages.dev URL (checker, calculator, pack button).
+6. Custom domain later: add it in Pages, then set the two env vars above,
+   update `CONFIG.canonicalUrl` in `src/lib/logic.js`, the Sitemap line in
+   `public/robots.txt`, and the pages.dev references in `public/llms.txt`.
+   Commit and redeploy. Retire the GitHub Pages workflow after the custom
+   domain serves the final email and payment flows.
+
+Support email: create `support@YOURDOMAIN` with Cloudflare Email Routing
+(free forwarding to your inbox, no mailbox server needed), then set
+`CONFIG.supportEmail` in `src/lib/logic.js` to that address.

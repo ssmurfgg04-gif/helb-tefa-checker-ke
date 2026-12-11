@@ -6,8 +6,11 @@ import sitemap from "@astrojs/sitemap";
 // adapted for a project subpath. The official sitemap integration handles
 // the base path correctly, so no custom hook is needed.
 export default defineConfig({
-  site: "https://ssmurfgg04-gif.github.io",
-  base: "/helb-tefa-checker-ke",
+  // Production target is Cloudflare Pages (see README "Deployment").
+  // PUBLIC_SITE_URL / PUBLIC_BASE override these on Cloudflare once the
+  // custom domain is live; defaults keep the current GitHub Pages URL exact.
+  site: process.env.PUBLIC_SITE_URL || "https://ssmurfgg04-gif.github.io",
+  base: process.env.PUBLIC_BASE || "/helb-tefa-checker-ke",
   trailingSlash: "always",
   integrations: [
     sitemap({

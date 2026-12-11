@@ -5,8 +5,8 @@ import { CONFIG, formatKes } from "../lib/logic.js";
 // SEO layout modelled on Smart VAT Kenya's BaseLayout:
 // canonical + trailing-slash normalisation, title-length-aware brand suffix,
 // OpenGraph/Twitter, and JSON-LD injection via props.
-const SITE_URL = "https://ssmurfgg04-gif.github.io";
-const BASE = "/helb-tefa-checker-ke";
+const SITE_URL = Astro.site?.origin ?? "https://ssmurfgg04-gif.github.io";
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 const SITE_NAME = "Comrade Funding Checker KE";
 const DEFAULT_OG = "/og.png";
 
