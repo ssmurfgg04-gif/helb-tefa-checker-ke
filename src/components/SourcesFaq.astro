@@ -1,5 +1,5 @@
 ---
-import { SOURCES, FAQS } from "../lib/logic.js";
+import { SOURCES, FAQS, FUNDING_FACTS } from "../lib/logic.js";
 ---
 
 <section class="block" aria-labelledby="faq-title">
@@ -17,6 +17,7 @@ import { SOURCES, FAQS } from "../lib/logic.js";
 <section class="block" aria-labelledby="sources-title">
   <h2 id="sources-title">Sources &amp; honesty notes</h2>
   <div class="card">
+    <p style="color:var(--muted);margin-top:0">Facts last verified {FUNDING_FACTS.lastVerified} against the sources below. They will be updated when TEFA regulations gazette.</p>
     <ul class="sources">
       {SOURCES.map((s) => (
         <li>

@@ -5,14 +5,14 @@
 // so it is tree-shaken out of the browser bundle (Node scripts only).
 import {
   CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter,
-  formatKes, validateLicenseKey
+  formatKes, validateLicenseKey, graceEnds, deductionCaps, monthsToClear, annualInterest, buildTefaReport
 } from "../lib/logic.js";
 
-const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, formatKes, validateLicenseKey };
+const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, formatKes, validateLicenseKey, graceEnds, deductionCaps, monthsToClear, annualInterest, buildTefaReport };
 
   var $ = function (id) { return document.getElementById(id); };
   var toastTimer = null;
-  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Evaluated per-call in scrollToEl (user may toggle OS reduced-motion mid-session).
 
   function toast(msg) {
     var t = $("toast");
@@ -24,7 +24,8 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
 
   function scrollToEl(el) {
     if (!el) return;
-    el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
   }
 
   function storeGet(key, fallback) {
@@ -154,6 +155,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
       a.download = "helb-batch-" + lastBatchResult.batch + ".png";
       a.href = pngUrl;
       a.click();
+      toast("Card downloaded — attach it in the comrades' WhatsApp group.");
     }
     // Progressive enhancement: native share sheet with the PNG attached where supported.
     if (navigator.share && c.toBlob) {
@@ -161,7 +163,10 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
         if (blob && navigator.canShare && navigator.canShare({ files: [new File([blob], "helb-batch.png", { type: "image/png" })] })) {
           navigator.share({ files: [new File([blob], "helb-batch.png", { type: "image/png" })], title: "HELB batch check" })
             .then(function () { toast("Shared. Asante!"); })
-            .catch(function () { download(c.toDataURL("image/png")); });
+            .catch(function (err) {
+              if (err && err.name === "AbortError") toast("Share cancelled — use Download instead.");
+              else download(c.toDataURL("image/png"));
+            });
         } else {
           download(c.toDataURL("image/png"));
         }
@@ -169,20 +174,13 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     } else {
       download(c.toDataURL("image/png"));
     }
-    toast("Share card ready — drop it in the comrades' group.");
   });
 
-  /* ---- TEFA branches (plain toggle buttons, polite live region) ---- */
+  /* ---- TEFA branches (all panels SSR; JS only toggles visibility) ---- */
   function renderBranch(key) {
-    var b = L.tefaBranch(key);
-    if (!b) return;
-    $("tefa-branch-title").textContent = b.title;
-    var ul = $("tefa-branch-points");
-    ul.innerHTML = "";
-    b.points.forEach(function (p) {
-      var li = document.createElement("li");
-      li.textContent = p;
-      ul.appendChild(li);
+    if (!L.tefaBranch(key)) return;
+    document.querySelectorAll(".tefa-panel").forEach(function (p) {
+      p.hidden = p.getAttribute("data-panel") !== key;
     });
     document.querySelectorAll(".tab").forEach(function (t) {
       t.setAttribute("aria-pressed", t.getAttribute("data-branch") === key ? "true" : "false");
@@ -231,7 +229,13 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
       return;
     }
     var dlg = $("buy-dialog");
-    if (typeof dlg.showModal === "function") dlg.showModal();
+    if (typeof dlg.showModal === "function") {
+      try { dlg.showModal(); }
+      catch (e) { toast("Payments opening soon — see the Funding Pack section."); scrollToEl($("pack")); }
+    } else {
+      toast("Payments opening soon — see the Funding Pack section.");
+      scrollToEl($("pack"));
+    }
   }
   $("buy-btn").addEventListener("click", openBuy);
   $("veil-buy-link").addEventListener("click", function (ev) { ev.preventDefault(); openBuy(); });
@@ -305,6 +309,67 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     document.body.classList.add("has-letter");
     window.print();
   });
+
+  /* ---- TEFA calculator (free) + printable report (pack) ---- */
+  var lastCalc = null;
+  function readCalcInputs() {
+    return {
+      completionMonth: $("calc-completion").value,
+      balance: Number($("calc-balance").value) || 0,
+      grossMonthly: Number($("calc-salary").value) || 0,
+      allowancesMonthly: Number($("calc-allowances").value) || 0,
+      employed: $("calc-employed").value
+    };
+  }
+  $("calc-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var inp = readCalcInputs();
+    lastCalc = inp;
+    var grace = L.graceEnds(inp.completionMonth);
+    var caps = L.deductionCaps(inp.grossMonthly, inp.allowancesMonthly);
+    var months = L.monthsToClear(inp.balance, caps.cap15WithAllowances || caps.cap15Gross);
+    var box = $("calc-result");
+    box.className = "result show warn";
+    $("calc-pill").textContent = "Estimate — verify in gazette";
+    $("calc-pill").className = "pill warn";
+    var lines = [];
+    lines.push(grace
+      ? "Grace period ends: " + grace.bill12 + " (Bill-stage 12 months, worst case) or " + grace.signed24 + " (signed-Act summary, 24 months). The published figures conflict — plan using the earlier date."
+      : "Enter your completion month to calculate grace-period end dates.");
+    lines.push("Monthly deduction caps: " + L.formatKes(caps.cap15Gross) + " at 15% of gross" +
+      (inp.allowancesMonthly > 0 ? ", " + L.formatKes(caps.cap15WithAllowances) + " at 15% if allowances count in the base" : "") +
+      ", vs " + L.formatKes(caps.cap25Gross) + " at the Bill-stage 25%.");
+    lines.push("Interest at the 4%/yr cap on " + L.formatKes(inp.balance) + " is about " + L.formatKes(L.annualInterest(inp.balance, 4)) + " per year (simple estimate).");
+    lines.push(months !== null
+      ? "Ignoring interest, your balance clears in about " + months + " months at the 15% cap."
+      : "Enter a balance and salary to estimate months to clear.");
+    if (inp.employed === "no") lines.push("Not currently employed: no employer deductions now — but the grace clock and interest still run under the summaries. Keep your HELB statement handy.");
+    var ul = $("calc-lines");
+    ul.innerHTML = "";
+    lines.forEach(function (ln) {
+      var li = document.createElement("li");
+      li.textContent = ln;
+      ul.appendChild(li);
+    });
+    scrollToEl(box);
+  });
+
+  var reportBtn = $("report-print-btn");
+  if (reportBtn) {
+    reportBtn.addEventListener("click", function () {
+      if (!lastCalc) { toast("Run the free TEFA calculator above first, then print your report."); scrollToEl($("calc-form")); return; }
+      var report = L.buildTefaReport({
+        completionMonth: lastCalc.completionMonth,
+        balance: lastCalc.balance,
+        grossMonthly: lastCalc.grossMonthly,
+        allowancesMonthly: lastCalc.allowancesMonthly,
+        generatedDate: new Date().toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" })
+      });
+      $("print-text").textContent = report;
+      document.body.classList.add("has-letter");
+      window.print();
+    });
+  }
 
   /* ---- Checklist persistence ---- */
   var savedChecks = storeGet("svk_checklist", {});

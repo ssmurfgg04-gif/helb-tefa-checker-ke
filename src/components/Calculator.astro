@@ -1,0 +1,44 @@
+---
+---
+
+<section class="block" id="calculator" aria-labelledby="calc-title">
+  <h2 id="calc-title">4 · TEFA transition calculator (free)</h2>
+  <p class="section-sub">Your grace-period end dates and monthly deduction caps, worked out from the two conflicting published figure sets. Estimates only — TEFA regulations are not yet gazetted, so both figures are shown. Nothing you enter leaves your browser.</p>
+
+  <div class="card">
+    <form id="calc-form" novalidate>
+      <div class="grid2">
+        <div>
+          <label for="calc-completion">Course completion month</label>
+          <input type="month" id="calc-completion" min="2020-01" max="2030-12">
+        </div>
+        <div>
+          <label for="calc-balance">HELB balance (KSh)</label>
+          <input type="number" id="calc-balance" inputmode="numeric" min="0" step="100" placeholder="e.g. 300000">
+        </div>
+        <div>
+          <label for="calc-salary">Monthly gross salary (KSh, 0 if not employed)</label>
+          <input type="number" id="calc-salary" inputmode="numeric" min="0" step="100" placeholder="e.g. 100000">
+        </div>
+        <div>
+          <label for="calc-allowances">Monthly allowances (KSh, optional)</label>
+          <input type="number" id="calc-allowances" inputmode="numeric" min="0" step="100" placeholder="e.g. 20000">
+        </div>
+      </div>
+      <label for="calc-employed">Employment status</label>
+      <select id="calc-employed">
+        <option value="yes">Currently employed</option>
+        <option value="no">Not currently employed</option>
+        <option value="self">Self-employed / biashara</option>
+      </select>
+      <button class="btn" type="submit">Calculate my transition</button>
+    </form>
+
+    <div class="result" id="calc-result">
+      <span class="pill warn" id="calc-pill">Estimate</span>
+      <h3 class="result-title" role="status" aria-live="polite">Your TEFA transition estimate</h3>
+      <ul id="calc-lines"></ul>
+      <p class="as-at">Assumptions: grace 12 months (Bill stage) vs 24 months (signed-Act summaries); deduction caps 25% vs 15%; interest capped at 4%/yr (signed summaries). Employers are reported to remit deductions within 9 days of month-end — verify against the gazetted Act. Unlocked pack members can print this as a personal report below.</p>
+    </div>
+  </div>
+</section>

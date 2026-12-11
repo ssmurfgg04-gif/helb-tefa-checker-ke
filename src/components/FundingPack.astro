@@ -5,7 +5,7 @@ const price = formatKes(CONFIG.priceKes);
 ---
 
 <section class="block" id="pack" aria-labelledby="pack-title">
-  <h2 id="pack-title">4 · Comrade Funding Pack</h2>
+  <h2 id="pack-title">5 · Comrade Funding Pack</h2>
   <p class="section-sub">The batch checker, TEFA guide and scam shield above are free — no account needed. The one-time pack turns them into documents you can act with.</p>
 
   <div class="card">
@@ -14,13 +14,14 @@ const price = formatKes(CONFIG.priceKes);
       <span class="price-note">one-time · less than the scammers charge you · no subscription</span>
     </div>
     <ul class="pack-list">
+      <li><strong>Personalised TEFA transition report</strong> — printable one-pager from the free calculator: your grace dates, deduction caps at 15% (vs 25%), 4% interest estimate and action checklist.</li>
       <li><strong>Appeal / clarification letter generator</strong> — print-ready letter to HELB asking for your funding-period and enrolment status in writing.</li>
       <li><strong>Finance-office visit checklist</strong> — the exact confirmations to get before January exams (enrolment, fee balance, exam eligibility).</li>
       <li><strong>Document pack list</strong> — loan reports, enrolment proof and appeal evidence, in order.</li>
       <li><strong>Shareable by design</strong> — keys are honour-system and can be used by your whole comrades group. There is no DRM; buying supports keeping the free checker updated.</li>
     </ul>
     <button class="btn" id="buy-btn" type="button">Get the pack — <span data-price>{price}</span></button>
-    <p class="support-note">Support &amp; lost keys: keep your M-Pesa payment message — show it to the seller for a reissued key. If a key does not unlock, the seller reissues it or refunds via M-Pesa. Keys are delivered by the seller (WhatsApp/checkout email), never by this website.</p>
+    <p class="support-note">Support &amp; lost keys (for buyers who purchased from a seller): keep your M-Pesa payment message — show it to the seller for a reissued key. If a key does not unlock, the seller reissues it or refunds via M-Pesa. Keys are delivered by the seller (WhatsApp/checkout email), never by this website.</p>
     <form id="unlock-form" novalidate style="margin-top:18px">
       <label for="license-input">Already bought? Enter your license key</label>
       <input type="text" id="license-input" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="KEF-XXXXXX-XXXXXX" style="text-transform:uppercase">
@@ -86,6 +87,12 @@ const price = formatKes(CONFIG.priceKes);
         <button class="btn secondary small" id="letter-copy" type="button">Copy letter</button>
         <button class="btn secondary small" id="letter-print" type="button">Print / save PDF</button>
       </div>
+    </div>
+
+    <div class="card">
+      <h3>Print my TEFA report</h3>
+      <p style="color:var(--muted);margin-top:0">Run the free TEFA calculator above first — this prints a personalised one-page report (grace dates, deduction caps, interest estimate, checklist) with your numbers.</p>
+      <button class="btn secondary small" id="report-print-btn" type="button">Print my TEFA report</button>
     </div>
 
     <div class="card checklist">

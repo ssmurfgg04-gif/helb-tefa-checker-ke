@@ -110,6 +110,46 @@ test("formatKes groups thousands", () => {
   assert.equal(L.formatKes(86700000000), "KSh 86,700,000,000");
 });
 
+test("checkScam regression 2: KSh 1,000 verification fee via paybill is not cleared", () => {
+  const r = L.checkScam("Pay KSh 1,000 verification fee via paybill 123456 to unlock your HELB loan");
+  assert.notEqual(r.verdict, "no-signals");
+  assert.ok(r.hits.length >= 2, JSON.stringify(r.hits));
+});
+
+test("calculator: grace ends show both disputed figures", () => {
+  const g = L.graceEnds("2026-06");
+  assert.equal(g.bill12, "Jun 2027");
+  assert.equal(g.signed24, "Jun 2028");
+  assert.equal(L.graceEnds(""), null);
+  assert.equal(L.addMonthsLabel("2026-12", 1), "Jan 2027");
+});
+
+test("calculator: deduction caps at 15% and 25%, allowances variant", () => {
+  const c = L.deductionCaps(100000, 20000);
+  assert.equal(c.cap15Gross, 15000);
+  assert.equal(c.cap15WithAllowances, 18000);
+  assert.equal(c.cap25Gross, 25000);
+  assert.equal(L.deductionCaps(0, 0).cap15Gross, 0);
+});
+
+test("calculator: months to clear and interest", () => {
+  assert.equal(L.monthsToClear(300000, 15000), 20);
+  assert.equal(L.monthsToClear(300000, 0), null);
+  assert.equal(L.annualInterest(200000, 4), 8000);
+});
+
+test("calculator: report contains both grace dates, caps, dispute warning, disclaimer", () => {
+  const report = L.buildTefaReport({
+    completionMonth: "2026-06", balance: 300000, grossMonthly: 100000,
+    allowancesMonthly: 20000, generatedDate: "11 Dec 2026"
+  });
+  assert.match(report, /Jun 2028/);
+  assert.match(report, /Jun 2027/);
+  assert.match(report, /KSh 15,000|15,000/);
+  assert.match(report, /Not HELB, TEFA or financial advice/);
+  assert.match(report, /services are free/);
+});
+
 test("delay reasons: two HELB-named causes grouped separately from student-reported check", () => {
   const named = L.DELAY_REASONS.filter((r) => r.group === "named").map((r) => r.code);
   const other = L.DELAY_REASONS.filter((r) => r.group === "other").map((r) => r.code);

@@ -17,6 +17,7 @@ const {
   image = DEFAULT_OG,
   keywords,
   jsonLd,
+  noindex = false,
 } = Astro.props;
 
 const canonicalClean = path.endsWith("/") ? path : path + "/";
@@ -37,8 +38,8 @@ const baseUrl = import.meta.env.BASE_URL;
   <title>{pageTitle}</title>
   <meta name="description" content={description}>
   {keywords && keywords.length > 0 && <meta name="keywords" content={keywords.join(", ")}>}
-  <link rel="canonical" href={pageUrl}>
-  <meta name="robots" content="index,follow,max-image-preview:large">
+  {!noindex && <link rel="canonical" href={pageUrl}>}
+  <meta name="robots" content={noindex ? "noindex,follow" : "index,follow,max-image-preview:large"}>
   <meta name="theme-color" content="#0a2540">
 
   <meta property="og:title" content={pageTitle}>
@@ -84,7 +85,7 @@ const baseUrl = import.meta.env.BASE_URL;
 
   <footer>
     <div class="wrap">
-      <p><b>Comrade Funding Checker KE</b> · Independent tool — not HELB · Free batch checker, TEFA guide &amp; scam shield · Funding Pack <span data-price>KSh 499</span> one-time (honour-system key).</p>
+      <p><b>Comrade Funding Checker KE</b> · Independent tool — not HELB · Free batch checker, TEFA guide &amp; scam shield · Funding Pack <span data-price>{formatKes(CONFIG.priceKes)}</span> one-time (honour-system key).</p>
       <p>Remember: HELB services are entirely free. Anyone asking you to pay to “fast-track” your loan is scamming you.</p>
     </div>
   </footer>

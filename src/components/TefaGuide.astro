@@ -1,12 +1,14 @@
 ---
 import { TEFA_BRANCHES } from "../lib/logic.js";
 
-const continuing = TEFA_BRANCHES.continuing;
+// All four branches are server-rendered for SEO/AI crawlers; JS only toggles
+// which panel is visible (progressive enhancement, works without JS too).
+const branches = Object.entries(TEFA_BRANCHES).map(([key, b]) => ({ key, ...b }));
 ---
 
 <section class="block" id="tefa" aria-labelledby="tefa-title">
   <h2 id="tefa-title">2 · What TEFA means for you</h2>
-  <p class="section-sub">The Universities (Amendment) law creating TEFA was signed on <strong>9&nbsp;Dec&nbsp;2026</strong>. TEFA succeeds HELB, the Universities Fund and the TVET Funding Board.</p>
+  <p class="section-sub">The Universities (Amendment) law creating TEFA was signed on <strong>9&nbsp;Dec&nbsp;2026</strong>. Under the signed framework summaries, TEFA succeeds HELB, the Universities Fund and the TVET Funding Board (regulations still pending).</p>
 
   <div class="conflict" id="tefa-conflict">
     <b><span aria-hidden="true">⚠</span> One set of figures is still disputed — plan for the higher figure.</b><br>
@@ -16,18 +18,19 @@ const continuing = TEFA_BRANCHES.continuing;
   </div>
 
   <div class="tabs" aria-label="Your situation" style="margin-top:16px">
-    <button class="tab" data-branch="continuing" aria-pressed="true" type="button">Continuing student</button>
-    <button class="tab" data-branch="new" aria-pressed="false" type="button">New entrant</button>
-    <button class="tab" data-branch="graduate" aria-pressed="false" type="button">Graduate / repayment</button>
-    <button class="tab" data-branch="tvet" aria-pressed="false" type="button">TVET</button>
+    {branches.map((b, i) => (
+      <button class="tab" data-branch={b.key} aria-pressed={i === 0 ? "true" : "false"} type="button">{b.title}</button>
+    ))}
   </div>
 
   <div class="card">
     <div aria-live="polite">
-      <h3 id="tefa-branch-title">{continuing.title}</h3>
-      <ul id="tefa-branch-points">
-        {continuing.points.map((p) => <li>{p}</li>)}
-      </ul>
+      {branches.map((b, i) => (
+        <div class="tefa-panel" data-panel={b.key} hidden={i !== 0 || undefined}>
+          <h3>{b.title}</h3>
+          <ul>{b.points.map((p) => <li>{p}</li>)}</ul>
+        </div>
+      ))}
     </div>
   </div>
 </section>

@@ -38,9 +38,9 @@ honestly says payments are opening soon (no fake waitlist collection):
 2. **Checkout link:** create the product on Lemon Squeezy/Paystack at
    KSh 499 and set `checkoutUrl`.
 3. Mint per-buyer keys with `npm run make-key -- <seed>` (Node only — the
-   browser bundle never imports the minting function; verify with
-   `grep -r mintLicenseKey dist/_astro/` after a build). Keys use a checksum
-   in `src/lib/logic.js`, so no server is needed.
+   browser app never imports the minting function, though the checksum
+   validation code necessarily ships in the bundle; hence honour-system).
+   Keys use a checksum in `src/lib/logic.js`, so no server is needed.
    **This is honour-system gating, not DRM** — it is disclosed on the
    paywall, and keys are shareable by design (campus group pass).
 

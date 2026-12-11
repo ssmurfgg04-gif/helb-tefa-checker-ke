@@ -117,7 +117,7 @@
   var SCAM_RULES = [
     {
       id: "pay-to-expedite",
-      pattern: /(pay|send|deposit|tuma|lipia|changia)[^.\n]{0,60}(ksh|kes|shillings?|sh)?\s?500(\s?bob)?|(ksh|kes|sh)\s?500[^.\n]{0,60}(expedite|fast|hurry|haraka|unlock|release|verify|process|fee|loan)|(500\s?bob)[^.\n]{0,60}(haraka|quick|fast|unlock|loan|upewe|release)/i,
+      pattern: /(pay|send|deposit|tuma|lipia|changia)[^.\n]{0,60}(ksh|kes|shillings?|sh)?\s?500(\s?bob)?|(ksh|kes|sh)\s?[\d,]+[^.\n]{0,60}(expedite|fast|hurry|haraka|unlock|release|verify|verification|process|fee|loan)|(500\s?bob)[^.\n]{0,60}(haraka|quick|fast|unlock|loan|upewe|release)/i,
       label: "Asks for KSh 500 to release/fast-track funds",
       advice: "HELB states all verification and disbursement services are entirely free (Citizen, 8 Dec 2026). Do not pay."
     },
@@ -258,6 +258,93 @@
     return lines.join("\n");
   }
 
+  /* ---- TEFA transition calculator (arithmetic on user inputs + labelled
+   * assumptions from the disputed summaries; verify against the gazetted
+   * Act/regulations before relying on any figure). ---- */
+
+  function addMonthsLabel(yearMonth, months) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(yearMonth || ""));
+    if (!m) return "";
+    var y = parseInt(m[1], 10);
+    var mo = parseInt(m[2], 10) - 1 + months;
+    y += Math.floor(mo / 12);
+    mo = ((mo % 12) + 12) % 12;
+    var names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return names[mo] + " " + y;
+  }
+
+  function graceEnds(yearMonth) {
+    if (!addMonthsLabel(yearMonth, 0)) return null;
+    return {
+      signed24: addMonthsLabel(yearMonth, 24),
+      bill12: addMonthsLabel(yearMonth, 12)
+    };
+  }
+
+  function deductionCaps(grossMonthly, allowancesMonthly) {
+    var g = Math.max(0, Number(grossMonthly) || 0);
+    var a = Math.max(0, Number(allowancesMonthly) || 0);
+    function cap(base, pct) { return Math.round(base * pct / 100); }
+    return {
+      cap15Gross: cap(g, 15),
+      cap15WithAllowances: cap(g + a, 15),
+      cap25Gross: cap(g, 25)
+    };
+  }
+
+  function monthsToClear(balance, monthlyAmount) {
+    var b = Math.max(0, Number(balance) || 0);
+    var m = Number(monthlyAmount) || 0;
+    if (b === 0) return 0;
+    if (m <= 0) return null;
+    return Math.ceil(b / m);
+  }
+
+  function annualInterest(balance, ratePct) {
+    var b = Math.max(0, Number(balance) || 0);
+    var r = Math.max(0, Number(ratePct) || 0);
+    return Math.round(b * r / 100);
+  }
+
+  function buildTefaReport(input) {
+    var inp = input || {};
+    var grace = graceEnds(inp.completionMonth);
+    var caps = deductionCaps(inp.grossMonthly, inp.allowancesMonthly);
+    var balance = Math.max(0, Number(inp.balance) || 0);
+    var months15 = monthsToClear(balance, caps.cap15WithAllowances || caps.cap15Gross);
+    var interest4 = annualInterest(balance, 4);
+    var lines = [
+      "TEFA TRANSITION REPORT — " + (inp.generatedDate || "[date]"),
+      "Independent estimate. Not HELB, TEFA or financial advice. Verify every rule against the gazetted Act and TEFA regulations.",
+      "",
+      "Your inputs:",
+      "- Course completion: " + (inp.completionMonth || "[month year]"),
+      "- HELB balance: " + formatKes(balance),
+      "- Monthly gross salary: " + formatKes(inp.grossMonthly || 0) + (Number(inp.allowancesMonthly) > 0 ? " (+ " + formatKes(inp.allowancesMonthly) + " allowances)" : ""),
+      "",
+      "Grace period (when repayment starts):",
+      grace ? "- Signed-Act summary (24 months): " + grace.signed24 : "- Completion month needed to calculate",
+      grace ? "- Bill-stage figure (12 months): " + grace.bill12 : "",
+      "The two published figures conflict. Until regulations gazette, plan using the earlier (12-month) date.",
+      "",
+      "Monthly employer deduction caps:",
+      "- 15% of gross: " + formatKes(caps.cap15Gross) + "/month",
+      "- 15% of gross + allowances (if allowances count in the base): " + formatKes(caps.cap15WithAllowances) + "/month",
+      "- 25% of gross (Bill-stage figure, worst case): " + formatKes(caps.cap25Gross) + "/month",
+      "",
+      "At the cap rate, interest at 4%/yr on KSh " + balance.toLocaleString("en-KE") + " is about " + formatKes(interest4) + " per year while the balance stays constant (simple estimate, excludes compounding and salary growth).",
+      months15 !== null ? "Ignoring interest, clearing " + formatKes(balance) + " at the 15% cap takes about " + months15 + " months of deductions." : "Enter a salary to estimate months to clear.",
+      "",
+      "Checklist:",
+      "1. Get your HELB statement and check the balance before TEFA recovery starts.",
+      "2. Confirm your completion date with your institution (it drives the grace clock).",
+      "3. If your balance looks wrong, dispute it with HELB now while records exist.",
+      "4. Ignore any message asking you to pay to fast-track or verify — HELB services are free.",
+      "5. Keep this report with your loan reports; re-check when TEFA regulations gazette."
+    ];
+    return lines.filter(function (l) { return l !== ""; }).join("\n");
+  }
+
   function formatKes(n) {
     var v = Math.round(Number(n) || 0);
     return "KSh " + v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -304,7 +391,7 @@
     { publisher: "The Kenya Times", date: "1 Dec 2026", url: "https://thekenyatimes.com/education/kenyan-universities-issue-fee-ultimatums-as-students-face-deferment-ahead-of-exams", note: "KSh 86.7bn deficit, 380,000+ students, TUK 30 Nov notice / 4 Dec ultimatum for 11-23 Jan exams." },
     { publisher: "allAfrica", date: "9 Dec 2026", url: "https://allafrica.com/stories/202612090252.html", note: "TEFA signed; succeeds HELB/UF/TVET Board; 4% interest cap; 24-month grace; 15% deduction cap." },
     { publisher: "People Daily", date: "5 Dec 2026", url: "https://peopledaily.digital/news/tefa-replaces-helb-what-graduates-need-to-know-about-the-new-25-salary-deduction-rule", note: "Bill-stage figures: 25% cap, 1-year grace. Shown as a conflict until regulations gazette." },
-    { publisher: "StreamlineFeed (reporting HELB)", date: "Dec 2026", url: "https://streamlinefeed.co.ke/news/helb-clears-nine-student-loan-batches-for-december-disbursement", note: "Nine batches processed/disbursed as at 4 Dec; delay causes (expired funding periods, unconfirmed enrolment). Reports disagree on batch 7286 vs 7289." }
+    { publisher: "StreamlineFeed (reporting HELB)", date: "10 Dec 2026", url: "https://streamlinefeed.co.ke/news/helb-clears-nine-student-loan-batches-for-december-disbursement", note: "Nine batches processed/disbursed as at 4 Dec; delay causes (expired funding periods, unconfirmed enrolment). Reports disagree on batch 7286 vs 7289." }
   ];
 
 var FAQS = [
@@ -318,11 +405,15 @@ var FAQS = [
   },
   {
     q: "What is TEFA, and does it cancel my HELB loan?",
-    a: "TEFA was created by law signed on 9 Dec 2026 and succeeds HELB, the Universities Fund Board and the TVET Funding Board. Existing HELB debt is not cancelled; TEFA takes over outstanding balances and recovery. TEFA regulations are still pending publication."
+    a: "TEFA was created by law signed on 9 Dec 2026 and, under the signed framework summaries, succeeds HELB, the Universities Fund Board and the TVET Funding Board. Existing HELB debt is not cancelled; summaries report TEFA takes over outstanding balances and recovery. TEFA regulations are still pending publication."
   },
   {
     q: "Under TEFA, when do I start repaying and how much can be deducted from salary?",
     a: "Signed-Act summaries report a 24-month grace period, interest capped at 4% per year, and employer deductions capped at 15% of salary. Bill-stage reporting (5 Dec 2026) said 1 year and 25%. Until regulations gazette, plan using the higher figure (25%, 1 year) as your worst case."
+  },
+  {
+    q: "How is my TEFA grace-period end date calculated?",
+    a: "Add the grace period to your course completion month: 12 months using Bill-stage figures, or 24 months using signed-Act summaries. The two published figures conflict and TEFA regulations are not yet gazetted, so plan using the earlier date. Your exact completion month from your institution drives the clock — confirm it with the registrar."
   },
   {
     q: "My batch is not in the 4 Dec list. Why is my HELB disbursement delayed?",
@@ -333,5 +424,6 @@ var FAQS = [
 export {
   CONFIG, BATCHES, DELAY_REASONS, TEFA_BRANCHES, FUNDING_FACTS, SOURCES, FAQS,
   normalizeBatch, lookupBatch, checkScam, tefaBranch, buildAppealLetter,
-  formatKes, validateLicenseKey, mintLicenseKey
+  formatKes, validateLicenseKey, mintLicenseKey,
+  addMonthsLabel, graceEnds, deductionCaps, monthsToClear, annualInterest, buildTefaReport
 };
