@@ -1,7 +1,7 @@
 // Shared Paystack helpers for Edge Functions. Pure + unit-testable (see
 // ../paystack-webhook/webhook_test.ts — run with: deno test supabase/functions/paystack-webhook/)
 
-export const PACK_AMOUNT_KES = 499;
+export const PACK_AMOUNT_KES = 50;
 export const PACK_PRODUCT = "comrade-funding-pack";
 
 export async function hmacSha512Hex(secret: string, payload: string): Promise<string> {

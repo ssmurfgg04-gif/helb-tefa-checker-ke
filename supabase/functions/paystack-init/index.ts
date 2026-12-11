@@ -6,7 +6,7 @@
 const SECRET = Deno.env.get("PAYSTACK_SECRET_KEY") ?? "";
 const CALLBACK_URL =
   "https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/?payment=return";
-const AMOUNT_KES = 499;
+const AMOUNT_KES = 50; // holiday price (was KES 99 list; Paystack amount is in pesas: 50*100)
 
 const cors = {
   "Access-Control-Allow-Origin": "https://ssmurfgg04-gif.github.io",

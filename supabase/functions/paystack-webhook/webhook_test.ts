@@ -36,7 +36,7 @@ Deno.test("planOrder stores only correct charge.success pack orders", () => {
     event: "charge.success",
     data: {
       reference: "SVK-ABC123",
-      amount: 49900,
+      amount: 5000,
       customer: { email: "Buyer@Example.com" },
       metadata: { product: "comrade-funding-pack" },
     },
@@ -65,7 +65,7 @@ Deno.test("planOrder stores only correct charge.success pack orders", () => {
     event: "charge.success",
     data: {
       reference: "SVK-Y",
-      amount: 49900,
+      amount: 5000,
       customer: { email: "a@b.co" },
       metadata: { product: "something-else" },
     },

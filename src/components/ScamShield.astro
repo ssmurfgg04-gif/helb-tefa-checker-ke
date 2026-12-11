@@ -2,9 +2,11 @@
 ---
 
 <section class="block" id="scam-shield" aria-labelledby="scam-title">
+    <p class="eyebrow">Protect your money</p>
   <h2 id="scam-title">3 · Scam shield — is that message fake?</h2>
   <p class="section-sub">On 8&nbsp;Dec&nbsp;2026 HELB warned of SMS scams demanding <strong>KSh&nbsp;500 to “fast-track”</strong> disbursement from unrecognised numbers. HELB services are entirely free. Paste any suspicious message — the check happens only on your device.</p>
 
+  <div class="split-media">
   <div class="card">
     <form id="scam-form" novalidate>
       <label for="scam-input">Paste the SMS (or describe it)</label>
@@ -17,5 +19,10 @@
       <div id="scam-hits"></div>
       <p class="as-at">This checker covers the patterns documented in December 2026. A clean result is NOT a clearance — if in doubt, screenshot the message and verify on the official HELB portal before paying anyone anything.</p>
     </div>
+  </div>
+  <figure>
+    <img src={`${import.meta.env.BASE_URL}images/shield.webp`} alt="Illustration of a phone receiving a suspicious message next to a protective shield" width="1000" height="760" loading="lazy">
+    <figcaption>If a message asks you to pay to release your own loan, it is not HELB. Screenshot it, then verify on the portal.</figcaption>
+  </figure>
   </div>
 </section>

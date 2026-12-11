@@ -1,7 +1,7 @@
 # HELB Batch Checker + TEFA Transition Guide (Kenya)
 
 A free, browser-only student tool built during the December 2026 HELB
-disbursement crisis — plus a KSh 499 one-time **Comrade Funding Pack**.
+disbursement crisis — plus a KSh 50 one-time (holiday price, was KSh 99) **Comrade Funding Pack**.
 
 **Live site:** https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/
 
@@ -23,7 +23,7 @@ Free tools run locally in the browser (no accounts/uploads/analytics). Buying th
 3. **Scam shield (free)** — paste a suspicious SMS; rule-based checks flag the
    documented patterns (pay KSh 500 to fast-track, pay-to-verify, paybill
    redirection, urgency). HELB services are entirely free.
-4. **Comrade Funding Pack (KSh 499 one-time)** — appeal/clarification letter
+4. **Comrade Funding Pack (KSh 50 one-time (holiday price, was KSh 99))** — appeal/clarification letter
    generator, finance-office + exam-risk checklist (institutions such as TUK
    issued 4 Dec ultimatums ahead of 11–23 Jan exams), printable output.
 
@@ -36,7 +36,7 @@ honestly says payments are opening soon (no fake waitlist collection):
    international format). Buyers land on `wa.me` with a prefilled message;
    you arrange M-Pesa payment and deliver the key.
 2. **Checkout link:** create the product on Lemon Squeezy/Paystack at
-   KSh 499 and set `checkoutUrl`.
+   KSh 50 holiday price and set `checkoutUrl`.
 3. Mint per-buyer keys with `npm run make-key -- <seed>` (Node only — the
    browser app never imports the minting function, though the checksum
    validation code necessarily ships in the bundle; hence honour-system).
@@ -105,7 +105,7 @@ Do NOT reuse another product's webhook (e.g. a Pragma webhook) for this shop.
 
 ### Phase 1 (today, zero secrets anywhere)
 1. Paystack dashboard → Payment Pages → New Page → One-time payment,
-   KES 499, product "Comrade Funding Pack".
+   KES 50 (holiday, was KES 99), product "Comrade Funding Pack".
 2. Copy the public link (`https://paystack.com/pay/<slug>` — safe to share).
 3. Set `CONFIG.checkoutUrl` to it in `src/lib/logic.js`, commit, push.
 4. When a sale lands, Paystack shows the buyer email/reference in the

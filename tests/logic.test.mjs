@@ -156,3 +156,13 @@ test("delay reasons: two HELB-named causes grouped separately from student-repor
   assert.deepEqual(named.sort(), ["enrolment-unconfirmed", "funding-period-expired"]);
   assert.deepEqual(other, ["released-not-received"]);
 });
+
+test("calculator consistency: free screen and paid report share monthsBaseFor (20 months case)", () => {
+  const caps = L.deductionCaps(100000, 20000);
+  assert.equal(L.monthsBaseFor(caps, "yes"), 15000);
+  assert.equal(L.monthsBaseFor(caps, "no"), 15000); // salary present wins regardless of status flag
+  assert.equal(L.monthsBaseFor(L.deductionCaps(0, 20000), "no"), 0);
+  assert.equal(L.monthsBaseFor(L.deductionCaps(0, 20000), "self"), 3000);
+  const report = L.buildTefaReport({ completionMonth: "2026-06", balance: 300000, grossMonthly: 100000, allowancesMonthly: 20000, employed: "yes", generatedDate: "11 Dec 2026" });
+  assert.match(report, /about 20 months/);
+});

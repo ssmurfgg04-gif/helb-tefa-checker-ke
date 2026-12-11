@@ -5,10 +5,10 @@
 // so it is tree-shaken out of the browser bundle (Node scripts only).
 import {
   CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter,
-  formatKes, validateLicenseKey, graceEnds, deductionCaps, monthsToClear, annualInterest, buildTefaReport
+  formatKes, validateLicenseKey, graceEnds, deductionCaps, monthsBaseFor, monthsToClear, annualInterest, buildTefaReport
 } from "../lib/logic.js";
 
-const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, formatKes, validateLicenseKey, graceEnds, deductionCaps, monthsToClear, annualInterest, buildTefaReport };
+const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, formatKes, validateLicenseKey, graceEnds, deductionCaps, monthsBaseFor, monthsToClear, annualInterest, buildTefaReport };
 
   var $ = function (id) { return document.getElementById(id); };
   var toastTimer = null;
@@ -317,7 +317,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
             await new Promise(function (res) { setTimeout(res, 5000); });
             continue;
           }
-          msg.textContent = data.error || "No paid order found for that reference and email.";
+          msg.textContent = (data.error || "No paid order found for that reference and email.") + " Payment confirmation can lag a few minutes — try again shortly with the same reference and email.";
           msg.className = "unlock-msg bad";
           break;
         } catch (e) {
@@ -425,7 +425,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     lastCalc = inp;
     var grace = L.graceEnds(inp.completionMonth);
     var caps = L.deductionCaps(inp.grossMonthly, inp.allowancesMonthly);
-    var monthsBase = caps.cap15Gross > 0 ? caps.cap15Gross : (inp.employed === "no" ? 0 : caps.cap15WithAllowances);
+    var monthsBase = L.monthsBaseFor(caps, inp.employed);
     var months = L.monthsToClear(inp.balance, monthsBase);
     var box = $("calc-result");
     box.className = "result show warn";
@@ -439,9 +439,11 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
       (inp.allowancesMonthly > 0 ? ", " + L.formatKes(caps.cap15WithAllowances) + " at 15% if allowances count in the base" : "") +
       ", vs " + L.formatKes(caps.cap25Gross) + " at the Bill-stage 25%.");
     lines.push("Interest at the 4%/yr cap on " + L.formatKes(inp.balance) + " is about " + L.formatKes(L.annualInterest(inp.balance, 4)) + " per year (simple estimate).");
-    lines.push(months !== null
-      ? "Ignoring interest, your balance clears in about " + months + " months at the 15% cap."
-      : "Enter a balance and salary to estimate months to clear.");
+    if (inp.employed !== "no") {
+      lines.push(months !== null
+        ? "Ignoring interest, your balance clears in about " + months + " months at the 15% cap."
+        : "Enter a balance and salary to estimate months to clear.");
+    }
     if (inp.employed === "no") lines.push("Not currently employed: no employer deductions now — but the grace clock and interest still run under the summaries. Keep your HELB statement handy.");
     if (inp.employed === "self") lines.push("Self-employed: there is no employer to deduct from, so expect direct-payment arrangements under TEFA — confirm the exact channel in the gazetted regulations.");
     var ul = $("calc-lines");

@@ -41,7 +41,8 @@
     paystackRetrieveUrl: "https://zjhdgumfeakcfodqcqzx.supabase.co/functions/v1/paystack-retrieve",
     // Optional public support email shown to buyers. Leave empty until set.
     supportEmail: "",
-    priceKes: 499,
+    priceKes: 50,
+    wasPriceKes: 99,
     packName: "Comrade Funding Pack",
     canonicalUrl: "https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/"
   };
@@ -300,6 +301,16 @@
     };
   }
 
+  // Single shared rule for which cap drives the months-to-clear estimate,
+  // used by BOTH the free calculator screen and the paid printable report
+  // (they must never disagree). Gross-only cap preferred; allowances-inclusive
+  // cap only when there is no salary; zero when not employed.
+  function monthsBaseFor(caps, employed) {
+    if (!caps) return 0;
+    if (caps.cap15Gross > 0) return caps.cap15Gross;
+    return employed === "no" ? 0 : caps.cap15WithAllowances;
+  }
+
   function monthsToClear(balance, monthlyAmount) {
     var b = Math.max(0, Number(balance) || 0);
     var m = Number(monthlyAmount) || 0;
@@ -319,7 +330,7 @@
     var grace = graceEnds(inp.completionMonth);
     var caps = deductionCaps(inp.grossMonthly, inp.allowancesMonthly);
     var balance = Math.max(0, Number(inp.balance) || 0);
-    var months15 = monthsToClear(balance, caps.cap15WithAllowances || caps.cap15Gross);
+    var months15 = monthsToClear(balance, monthsBaseFor(caps, inp.employed));
     var interest4 = annualInterest(balance, 4);
     var lines = [
       "TEFA TRANSITION REPORT — " + (inp.generatedDate || "[date]"),
@@ -433,5 +444,5 @@ export {
   CONFIG, BATCHES, DELAY_REASONS, TEFA_BRANCHES, FUNDING_FACTS, SOURCES, FAQS,
   normalizeBatch, lookupBatch, checkScam, tefaBranch, buildAppealLetter,
   formatKes, validateLicenseKey, mintLicenseKey,
-  addMonthsLabel, graceEnds, deductionCaps, monthsToClear, annualInterest, buildTefaReport
+  addMonthsLabel, graceEnds, deductionCaps, monthsBaseFor, monthsToClear, annualInterest, buildTefaReport
 };

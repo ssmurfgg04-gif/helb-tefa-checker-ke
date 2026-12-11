@@ -46,7 +46,7 @@ const faqSchema = {
 
 <BaseLayout
   title="HELB Batch Checker & TEFA Guide Kenya"
-  description="Free HELB batch checker (list as at 4 Dec 2026), TEFA transition explainer for continuing students, graduates and TVET, plus a scam shield against the KSh 500 fast-track con. Runs entirely in your browser."
+  description="Free HELB batch checker (list as at 4 Dec 2026), TEFA transition explainer for continuing students, graduates and TVET, plus a scam shield against the KSh 500 fast-track con. Free tools run in your browser; optional payments via Paystack."
   path="/"
   keywords={[
     "HELB batch checker Kenya",
@@ -59,13 +59,31 @@ const faqSchema = {
   jsonLd={[webAppSchema, faqSchema]}
 >
   <div class="hero">
-    <div class="wrap">
-      <h1>HELB batch silent? <em>Check before you pay anyone.</em></h1>
-      <p class="lede">Free checker for the December 2026 disbursement delays: verify your batch against the 4&nbsp;Dec list, understand what the new TEFA law changes for you, and spot the KSh&nbsp;500 “fast-track” scam. The free tools run entirely in your browser — only if you choose to buy the pack does your email go to Paystack/Supabase to issue your key. Independent tool — not HELB, TEFA or KUCCPS.</p>
-      <div class="stats" aria-label="Key facts">
-        <div class="stat"><b>{FUNDING_FACTS.studentsAffected}</b><span>students without expected 2026/27 loans ({FUNDING_FACTS.deficit} deficit)</span></div>
-        <div class="stat"><b>{FUNDING_FACTS.tefaSigned}</b><span>TEFA Act signed — regulations still pending, figures disputed</span></div>
-        <div class="stat"><b>KSh 0</b><span>true cost of every HELB service. Anyone charging you is scamming.</span></div>
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow" style="color:var(--brand-bright)">For comrades · Dec 2026 disbursement crisis</p>
+        <h1>HELB batch silent? <em>Check before you pay anyone.</em></h1>
+        <p class="lede">Free checker for the December 2026 disbursement delays: verify your batch against the 4&nbsp;Dec list, understand what the new TEFA law changes for you, and spot the KSh&nbsp;500 “fast-track” scam. The free tools run entirely in your browser — only if you choose to buy the pack does your email go to Paystack/Supabase to issue your key. Independent tool — not HELB, TEFA or KUCCPS.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#checker">Check my batch</a>
+          <a class="btn hero-ghost" href="#calculator">Try the TEFA calculator</a>
+        </div>
+        <div class="stats" aria-label="Key facts">
+          <div class="stat"><b>{FUNDING_FACTS.studentsAffected}</b><span>students without expected 2026/27 loans ({FUNDING_FACTS.deficit} deficit)</span></div>
+          <div class="stat"><b>{FUNDING_FACTS.tefaSigned}</b><span>TEFA Act signed — regulations still pending, figures disputed</span></div>
+          <div class="stat"><b>KSh 0</b><span>true cost of every HELB service. Anyone charging you is scamming.</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src={`${import.meta.env.BASE_URL}images/hero.webp`} alt="Illustration of rising bars and a graduation cap over a navy-to-emerald gradient" width="1200" height="900" fetchpriority="high">
+        <div class="float-chip chip-a">
+          <span class="chip-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          <span>Batch 7291 — listed 4 Dec<small>Released in reports ≠ money landed. Check portal / *642#.</small></span>
+        </div>
+        <div class="float-chip chip-b">
+          <span class="chip-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span>
+          <span>“Pay KSh 500 to fast-track”?<small>That's the documented scam. HELB is free.</small></span>
+        </div>
       </div>
     </div>
   </div>
