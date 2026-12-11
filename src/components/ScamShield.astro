@@ -3,13 +3,13 @@
 
 <section class="block" id="scam-shield" aria-labelledby="scam-title">
     <p class="eyebrow">Protect your money</p>
-  <h2 id="scam-title">3 · Is that message real?</h2>
+  <h2 id="scam-title">3 · Check a message or error</h2>
   <p class="section-sub">Bad people send fake HELB messages. They try to make you pay for your own loan. HELB never asks you to pay. Paste any message you are not sure about. We check it here on your phone. Nothing is sent anywhere.</p>
 
   <div class="split-media">
   <div class="card">
     <form id="scam-form" novalidate>
-      <label for="scam-input">Paste the SMS (or describe it)</label>
+      <label for="scam-input">Paste the message or error text</label>
       <textarea id="scam-input" placeholder="e.g. Dear student, pay money now to release your HELB loan..."></textarea>
       <button class="btn" type="submit">Check this message</button>
     </form>
@@ -17,6 +17,10 @@
       <span class="pill" id="scam-pill">Verdict</span>
       <h3 id="scam-headline" class="result-title" role="status" aria-live="polite"></h3>
       <div id="scam-hits"></div>
+        <div id="decode-wrap" hidden>
+          <h4 style="margin:16px 0 4px">What this means</h4>
+          <ul id="decode-list"></ul>
+        </div>
       <p class="as-at">We check for patterns seen in fake messages in December 2026. A clean result does not prove a message is real. If you are not sure, take a screenshot and check the official HELB portal first.</p>
     </div>
   </div>

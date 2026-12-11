@@ -5,10 +5,10 @@
 // so it is tree-shaken out of the browser bundle (Node scripts only).
 import {
   CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter,
-  formatKes, validateLicenseKey, graceEnds, deductionCaps, monthsBaseFor, monthsToClear, annualInterest, buildTefaReport
+  formatKes, validateLicenseKey, graceEnds, deductionCaps, monthsBaseFor, monthsToClear, annualInterest, buildTefaReport, decodeMessage, checklistFor, googleCalendarUrl
 } from "../lib/logic.js";
 
-const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, formatKes, validateLicenseKey, graceEnds, deductionCaps, monthsBaseFor, monthsToClear, annualInterest, buildTefaReport };
+const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, formatKes, validateLicenseKey, graceEnds, deductionCaps, monthsBaseFor, monthsToClear, annualInterest, buildTefaReport, decodeMessage, checklistFor, googleCalendarUrl };
 
   var $ = function (id) { return document.getElementById(id); };
   var toastTimer = null;
@@ -213,6 +213,26 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
       d.appendChild(document.createTextNode(h.advice));
       hitsBox.appendChild(d);
     });
+    // Error decoder: explain portal/SMS error wording in plain terms.
+    var decoded = L.decodeMessage($("scam-input").value);
+    var decodeWrap = $("decode-wrap");
+    var decodeList = $("decode-list");
+    if (decodeWrap && decodeList) {
+      decodeWrap.hidden = decoded.length === 0;
+      decodeList.innerHTML = "";
+      decoded.forEach(function (entry) {
+        var li = document.createElement("li");
+        var strong = document.createElement("strong");
+        strong.textContent = entry.title + ". ";
+        li.appendChild(strong);
+        li.appendChild(document.createTextNode(entry.meaning + " "));
+        var next = document.createElement("span");
+        next.textContent = "Next step: " + entry.next;
+        li.appendChild(next);
+        decodeList.appendChild(li);
+      });
+    }
+
     scrollToEl(box);
   });
 
@@ -471,6 +491,121 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
       $("print-text").textContent = report;
       document.body.classList.add("has-letter");
       window.print();
+    });
+  }
+
+  /* ---- Documents checklist (free) ---- */
+  var DOC_KEY = "svk_doc_checks";
+  function renderDocs() {
+    var sit = $("doc-situation").value;
+    var list = L.checklistFor(sit);
+    var ul = $("doc-list");
+    if (!list || !ul) return;
+    ul.innerHTML = "";
+    var saved = storeGet(DOC_KEY, {});
+    list.items.forEach(function (item, idx) {
+      var li = document.createElement("li");
+      var label = document.createElement("label");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!saved[sit + ":" + idx];
+      cb.addEventListener("change", function () {
+        saved[sit + ":" + idx] = cb.checked;
+        storeSet(DOC_KEY, saved);
+      });
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(" " + item));
+      li.appendChild(label);
+      ul.appendChild(li);
+    });
+  }
+  var docSelect = $("doc-situation");
+  if (docSelect) {
+    docSelect.addEventListener("change", renderDocs);
+    renderDocs();
+    $("doc-print-btn").addEventListener("click", function () {
+      var list = L.checklistFor(docSelect.value);
+      var saved = storeGet(DOC_KEY, {});
+      var lines = [list.title.toUpperCase(), "Comrade Funding Checker KE (free checklist)", ""];
+      list.items.forEach(function (item, idx) {
+        lines.push((saved[docSelect.value + ":" + idx] ? "[x] " : "[ ] ") + item);
+      });
+      lines.push("", "Starter list only. Confirm the final list on the HELB portal.");
+      $("print-text").textContent = lines.join("\n");
+      document.body.classList.add("has-letter");
+      window.print();
+    });
+  }
+
+  /* ---- My deadlines (free, .ics download) ---- */
+  var DL_KEY = "svk_deadlines";
+  function loadDeadlines() { return storeGet(DL_KEY, []); }
+  function renderDeadlines() {
+    var ul = $("deadline-list");
+    if (!ul) return;
+    ul.innerHTML = "";
+    var items = loadDeadlines();
+    if (items.length === 0) {
+      var empty = document.createElement("li");
+      empty.textContent = "No dates yet. Add your fee deadline, exam date or application closing date above.";
+      empty.style.color = "var(--muted)";
+      ul.appendChild(empty);
+      return;
+    }
+    items.forEach(function (ev, idx) {
+      var li = document.createElement("li");
+      li.style.display = "flex";
+      li.style.alignItems = "center";
+      li.style.gap = "10px";
+      li.style.flexWrap = "wrap";
+      li.style.padding = "8px 0";
+      li.style.borderBottom = "1px solid var(--hairline)";
+      var text = document.createElement("span");
+      text.style.flex = "1";
+      var when = "";
+      try { when = new Date(ev.date + "T12:00:00").toLocaleDateString("en-KE", { weekday: "short", day: "numeric", month: "short", year: "numeric" }); } catch (e) { when = ev.date; }
+      text.textContent = ev.title + " · " + when;
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn secondary small";
+      del.style.marginTop = "0";
+      del.textContent = "Remove";
+      del.setAttribute("aria-label", "Remove deadline: " + ev.title);
+      del.addEventListener("click", function () {
+        var all = loadDeadlines();
+        all.splice(idx, 1);
+        storeSet(DL_KEY, all);
+        renderDeadlines();
+      });
+      li.appendChild(text);
+      var gcal = document.createElement("a");
+      gcal.className = "btn secondary small";
+      gcal.style.marginTop = "0";
+      gcal.href = L.googleCalendarUrl(ev);
+      gcal.target = "_blank";
+      gcal.rel = "noopener";
+      gcal.textContent = "Add to Google Calendar";
+      li.appendChild(gcal);
+      li.appendChild(del);
+      ul.appendChild(li);
+    });
+  }
+  var dlForm = $("deadline-form");
+  if (dlForm) {
+    renderDeadlines();
+    dlForm.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var title = $("deadline-title-input").value.trim();
+      var date = $("deadline-date-input").value;
+      if (!title || !date) { toast("Add both a title and a date."); return; }
+      var all = loadDeadlines();
+      all.push({ title: title, date: date });
+      all.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      storeSet(DL_KEY, all);
+      $("deadline-title-input").value = "";
+      $("deadline-date-input").value = "";
+      renderDeadlines();
+      toast("Deadline saved on this device.");
     });
   }
 

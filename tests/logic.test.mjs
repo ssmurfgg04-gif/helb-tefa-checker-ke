@@ -166,3 +166,38 @@ test("calculator consistency: free screen and paid report share monthsBaseFor (2
   const report = L.buildTefaReport({ completionMonth: "2026-06", balance: 300000, grossMonthly: 100000, allowancesMonthly: 20000, employed: "yes", generatedDate: "11 Dec 2026" });
   assert.match(report, /about 20 months/);
 });
+
+test("decodeMessage: funding period and enrolment errors explained", () => {
+  const a = L.decodeMessage("Your approved funding period has expired");
+  assert.ok(a.some((h) => h.id === "funding-period-ended"), JSON.stringify(a));
+  const b = L.decodeMessage("Enrolment not confirmed by institution");
+  assert.ok(b.some((h) => h.id === "enrolment-not-confirmed"), JSON.stringify(b));
+});
+
+test("decodeMessage: no batch, wrong amount, clean text", () => {
+  assert.ok(L.decodeMessage("Batch not yet assigned, disbursement pending").some((h) => h.id === "no-batch-yet"));
+  assert.ok(L.decodeMessage("Loan report amount looks wrong: KES 0").some((h) => h.id === "amount-looks-wrong"));
+  assert.deepEqual(L.decodeMessage("Hello, see you at the meeting tomorrow"), []);
+  assert.deepEqual(L.decodeMessage(""), []);
+});
+
+test("checklists: every situation has plain starter items", () => {
+  for (const key of ["first_university", "first_tvet", "continuing", "appeal"]) {
+    const list = L.checklistFor(key);
+    assert.ok(list && list.items.length >= 4, key);
+    assert.ok(list.items.every((i) => i.length > 3 && !i.includes("—")), key);
+  }
+  assert.equal(L.checklistFor("nope"), null);
+});
+
+test("googleCalendarUrl: all-day template link, exclusive end, encoding, bad dates", () => {
+  const url = L.googleCalendarUrl({ title: "Pay fees, finance office", date: "2027-01-11" });
+  assert.ok(url.startsWith("https://calendar.google.com/calendar/render?action=TEMPLATE&"));
+  assert.match(url, /dates=20270111\/20270112/);
+  assert.match(url, /text=Pay%20fees%2C%20finance%20office/);
+  const rollover = L.googleCalendarUrl({ title: "Exam", date: "2027-01-31" });
+  assert.match(rollover, /dates=20270131\/20270201/);
+  assert.equal(L.googleCalendarUrl({ title: "X", date: "soon" }), "");
+  assert.equal(L.googleCalendarUrl(null), "");
+});
+

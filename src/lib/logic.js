@@ -440,9 +440,137 @@ var FAQS = [
   }
 ];
 
+
+  /* ---- Error message decoder (SmartVAT-style error dictionary) ---- */
+  var ERROR_GLOSSARY = [
+    {
+      id: "funding-period-ended",
+      pattern: /(funding period|approved period)[^\n.]{0,50}(expir|ended|complete|elapsed|past)|expir[^\n.]{0,40}(funding|approved)/i,
+      title: "Your approved funding period has ended",
+      meaning: "HELB approved your loan for a set time. That time is over, so new money cannot be released until your record is fixed.",
+      next: "Ask HELB in writing whether your funding period is still open. If it has ended, ask what you must do to regularise it. Source: HELB, 10 Dec 2026."
+    },
+    {
+      id: "enrolment-not-confirmed",
+      pattern: /(enrol|enroll)[^\n.]{0,60}(not confirmed|unconfirmed|pending confirmation|not submitted|missing)|confirmation[^\n.]{0,40}(enrol|enroll|institution)/i,
+      title: "Your institution has not confirmed you",
+      meaning: "HELB needs your university or college to confirm that you are really studying there this semester. Without that, money stays on hold.",
+      next: "Go to the finance or registrar office. Ask them to confirm that your enrolment was sent to HELB and accepted. Get the confirmation in writing. Source: HELB, 10 Dec 2026."
+    },
+    {
+      id: "amount-looks-wrong",
+      pattern: /(amount|figure|balance)[^\n.]{0,50}(wrong|error|incorrect|too (little|small|low))|(8 bob|kes 0|sh\.? ?0\b)/i,
+      title: "The amount on your report looks wrong",
+      meaning: "A very small or zero figure usually means your loan report has not been updated yet, or it has an error. Do not plan with that figure.",
+      next: "Screenshot the full loan report. Ask HELB to confirm the correct amount in writing before you spend or promise anyone money."
+    },
+    {
+      id: "no-batch-yet",
+      pattern: /(no batch|batch (is )?(blank|empty|missing|not (yet )?(assigned|generated|reflected))|no column|batch silent|disbursement pending|not yet paid|pending disbursement)/i,
+      title: "No batch yet means no payment started",
+      meaning: "Batches are groups HELB pays in turns. No batch number usually means your payment has not started processing yet. It does not always mean you were rejected.",
+      next: "Check two things: has your institution confirmed your enrolment, and is your funding period still open? Then ask the finance office to check your status."
+    },
+    {
+      id: "name-mismatch",
+      pattern: /(name (does not )?match|mismatch|details (do|does) not match|wrong (name|id|pin))/i,
+      title: "Your details may not match across systems",
+      meaning: "HELB, KUCCPS and your institution must all have the same name, ID number and KRA PIN for you. One letter wrong can stop your money.",
+      next: "Compare your ID, KRA PIN record and admission letter word by word. Fix the wrong record first, then ask HELB to confirm the change."
+    },
+    {
+      id: "kuccps-placement",
+      pattern: /(kuccps|placement|course (not found|not available|full)|programme (not|closed)|cut[- ]?off)/i,
+      title: "This is about course placement",
+      meaning: "This message is likely from KUCCPS placement, not from HELB payment. Check that the application window is open and that you typed the course code correctly.",
+      next: "Confirm on the KUCCPS portal: window dates, course code and cut-off points. Then check payment issues separately on the HELB portal."
+    }
+  ];
+
+  function decodeMessage(text) {
+    var msg = String(text == null ? "" : text);
+    if (!msg.trim()) return [];
+    var hits = [];
+    ERROR_GLOSSARY.forEach(function (entry) {
+      if (entry.pattern.test(msg)) {
+        hits.push({ id: entry.id, title: entry.title, meaning: entry.meaning, next: entry.next });
+      }
+    });
+    return hits;
+  }
+
+  /* ---- Documents checklist by situation (starter lists) ---- */
+  var DOCUMENT_LISTS = {
+    first_university: {
+      title: "First loan application: university",
+      items: [
+        "National ID copy",
+        "KRA PIN",
+        "KCSE result slip (or KCPE if that is your entry point)",
+        "University admission letter",
+        "Parents or guardian ID copies",
+        "Death certificate if a parent has passed away",
+        "Disability card, if it applies to you",
+        "Your bank account details, in your own name",
+        "Fee structure from the university"
+      ]
+    },
+    first_tvet: {
+      title: "First loan application: TVET",
+      items: [
+        "National ID copy",
+        "KRA PIN",
+        "KCSE or KCPE result slip",
+        "TVET admission letter",
+        "Parents or guardian ID copies",
+        "Death certificate if a parent has passed away",
+        "Your bank account details, in your own name",
+        "Fee structure from your institution"
+      ]
+    },
+    continuing: {
+      title: "Continuing student: check your status",
+      items: [
+        "Printed HELB loan report showing your batch",
+        "Enrolment confirmation from your institution",
+        "Fee balance statement from finance office",
+        "National ID copy"
+      ]
+    },
+    appeal: {
+      title: "Appeal or correction",
+      items: [
+        "Your appeal letter (the pack generator can draft one)",
+        "The decision or loan report you are disputing",
+        "Evidence for your case, for example income or hardship documents",
+        "IDs for you and your guarantor or parent",
+        "Any letter from your institution that supports your case"
+      ]
+    }
+  };
+
+  function checklistFor(situation) {
+    var list = DOCUMENT_LISTS[situation];
+    return list ? { title: list.title, items: list.items.slice() } : null;
+  }
+
+  /* ---- Personal deadlines (.ics) ---- */
+  function googleCalendarUrl(event) {
+    var day = String((event && event.date) || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return "";
+    var start = day.replace(/-/g, "");
+    var d = new Date(day + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + 1); // Google all-day end dates are exclusive
+    var end = d.toISOString().slice(0, 10).replace(/-/g, "");
+    var title = encodeURIComponent(String((event && event.title) || "My deadline"));
+    var details = encodeURIComponent(String((event && event.note) || "Added from Comrade Funding Checker KE"));
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + title + "&dates=" + start + "/" + end + "&details=" + details;
+  }
+
 export {
   CONFIG, BATCHES, DELAY_REASONS, TEFA_BRANCHES, FUNDING_FACTS, SOURCES, FAQS,
   normalizeBatch, lookupBatch, checkScam, tefaBranch, buildAppealLetter,
   formatKes, validateLicenseKey, mintLicenseKey,
-  addMonthsLabel, graceEnds, deductionCaps, monthsBaseFor, monthsToClear, annualInterest, buildTefaReport
+  addMonthsLabel, graceEnds, deductionCaps, monthsBaseFor, monthsToClear, annualInterest, buildTefaReport,
+  ERROR_GLOSSARY, decodeMessage, DOCUMENT_LISTS, checklistFor, googleCalendarUrl
 };

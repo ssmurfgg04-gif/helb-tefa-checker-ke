@@ -6,6 +6,8 @@ import ScamShield from "../components/ScamShield.astro";
 import Calculator from "../components/Calculator.astro";
 import FundingPack from "../components/FundingPack.astro";
 import SourcesFaq from "../components/SourcesFaq.astro";
+import Documents from "../components/Documents.astro";
+import Deadlines from "../components/Deadlines.astro";
 import { FAQS, CONFIG, FUNDING_FACTS, formatKes } from "../lib/logic.js";
 
 const SITE = "https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/";
@@ -89,10 +91,26 @@ const faqSchema = {
   </div>
 
   <main class="wrap">
+    <section class="block" id="tools" aria-labelledby="tools-title" style="padding-top:26px">
+      <p class="eyebrow">Free tools</p>
+      <h2 id="tools-title">Free tools for comrades</h2>
+      <p class="section-sub">No account. No charges. Pick one.</p>
+      <div class="tools-grid">
+        <a class="tool-card" href="#checker"><strong>Batch checker</strong><span>Is my batch on the 4 Dec list?</span></a>
+        <a class="tool-card" href="#tefa"><strong>TEFA guide</strong><span>What the new law changes for you.</span></a>
+        <a class="tool-card" href="#scam-shield"><strong>Message checker</strong><span>Is this message real? What does this error mean?</span></a>
+        <a class="tool-card" href="#calculator"><strong>TEFA calculator</strong><span>Grace dates and salary deduction caps.</span></a>
+        <a class="tool-card" href="#documents"><strong>Documents checklist</strong><span>What to take, by situation.</span></a>
+        <a class="tool-card" href="#deadlines"><strong>My deadlines</strong><span>Your dates, into your phone calendar.</span></a>
+      </div>
+    </section>
+
     <BatchChecker />
     <TefaGuide />
     <ScamShield />
     <Calculator />
+    <Documents />
+    <Deadlines />
     <FundingPack />
     <SourcesFaq />
   </main>

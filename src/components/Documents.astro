@@ -1,0 +1,21 @@
+---
+import { DOCUMENT_LISTS } from "../lib/logic.js";
+
+const situations = Object.entries(DOCUMENT_LISTS).map(([key, v]) => ({ key, title: v.title }));
+---
+
+<section class="block" id="documents" aria-labelledby="doc-title">
+  <p class="eyebrow">Be ready</p>
+  <h2 id="doc-title">5 · Documents checklist (free)</h2>
+  <p class="section-sub">Pick your situation. You get a starter list you can tick off and print. The portal gives the final list, so confirm there before you travel.</p>
+
+  <div class="card checklist">
+    <label for="doc-situation">Your situation</label>
+    <select id="doc-situation">
+      {situations.map((s, i) => <option value={s.key} selected={i === 0}>{s.title}</option>)}
+    </select>
+    <ul id="doc-list" style="list-style:none;padding-left:0;margin-top:14px"></ul>
+    <button class="btn secondary small" id="doc-print-btn" type="button">Print this checklist</button>
+    <p class="as-at">Starter list only. It is not the official HELB list. The portal and your institution may ask for more. Your ticks stay on this device only.</p>
+  </div>
+</section>

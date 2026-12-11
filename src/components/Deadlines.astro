@@ -1,0 +1,26 @@
+---
+---
+
+<section class="block" id="deadlines" aria-labelledby="deadline-title">
+  <p class="eyebrow">Your dates</p>
+  <h2 id="deadline-title">6 · My deadlines (free)</h2>
+  <p class="section-sub">Add your own dates: fee deadlines, exam dates, application closing dates. Then add each one to Google Calendar with one tap. Your list stays on this device.</p>
+
+  <div class="card">
+    <form id="deadline-form" novalidate>
+      <div class="grid2">
+        <div>
+          <label for="deadline-title-input">What is due?</label>
+          <input type="text" id="deadline-title-input" placeholder="e.g. Pay balance at finance office" required>
+        </div>
+        <div>
+          <label for="deadline-date-input">Date</label>
+          <input type="date" id="deadline-date-input" required>
+        </div>
+      </div>
+      <button class="btn" type="submit">Add deadline</button>
+    </form>
+    <ul id="deadline-list" style="list-style:none;padding-left:0;margin-top:16px"></ul>
+    <p class="as-at">Tap "Add to Google Calendar" on any date. Google Calendar opens with the date already filled in. Sign in and tap Save.</p>
+  </div>
+</section>
