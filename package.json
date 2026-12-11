@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "HELB batch checker, TEFA transition explainer and scam shield for Kenyan students. Astro static site, browser-only logic, no backend.",
+  "description": "HELB batch checker, TEFA transition explainer and scam shield for Kenyan students. Astro static site; free tools are browser-only, payments via Paystack + Supabase Edge Functions.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

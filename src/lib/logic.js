@@ -39,6 +39,8 @@
     // (never commit the secret itself anywhere).
     paystackInitUrl: "https://zjhdgumfeakcfodqcqzx.supabase.co/functions/v1/paystack-init",
     paystackRetrieveUrl: "https://zjhdgumfeakcfodqcqzx.supabase.co/functions/v1/paystack-retrieve",
+    // Optional public support email shown to buyers. Leave empty until set.
+    supportEmail: "",
     priceKes: 499,
     packName: "Comrade Funding Pack",
     canonicalUrl: "https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/"

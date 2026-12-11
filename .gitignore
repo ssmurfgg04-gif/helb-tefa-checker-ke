@@ -4,3 +4,13 @@ dist/
 *.iml
 .idea/
 .DS_Store
+
+# Secrets — never commit (audit recommendation)
+.env
+.env.*
+!.env.example
+.secrets/
+*db-pass*
+*password*
+access-token
+supabase/.temp/

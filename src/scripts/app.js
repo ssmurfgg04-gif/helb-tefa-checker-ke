@@ -277,49 +277,62 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     });
   }
 
-  // Paystack return: ?payment=return&reference=SVK-... (Paystack appends reference)
+  // Paystack return: ?payment=return&reference=SVK-... (Paystack appends reference).
+  // Retrieval form is always visible; return params just prefill the reference.
   var returnParams = new URLSearchParams(window.location.search);
-  var returnRef = returnParams.get("reference") || "";
-  if (returnParams.get("payment") === "return" && L.CONFIG.paystackRetrieveUrl) {
-    var rw = $("retrieve-wrap");
-    if (rw) {
-      rw.hidden = false;
-      rw.setAttribute("data-reference", returnRef || returnParams.get("trxref") || "");
-      toast("Payment return detected — enter your checkout email to retrieve your key.");
-    }
+  var returnRef = returnParams.get("reference") || returnParams.get("trxref") || "";
+  var refInput = $("retrieve-reference");
+  if (refInput && returnRef) refInput.value = returnRef;
+  if (returnParams.get("payment") === "return") {
+    toast("Payment return detected — enter your checkout email to retrieve your key.");
   }
   var retrieveBtn = $("retrieve-btn");
   if (retrieveBtn) {
-    retrieveBtn.addEventListener("click", function () {
-      var rwNow = $("retrieve-wrap");
-      var ref = (rwNow && rwNow.getAttribute("data-reference")) || returnRef;
-      var email = $("retrieve-email").value.trim();
+    retrieveBtn.addEventListener("click", async function () {
+      var ref = (($("retrieve-reference") || {}).value || "").trim();
+      var email = $("retrieve-email").value.trim().toLowerCase();
       var msg = $("retrieve-msg");
-      if (!ref || !email) { msg.textContent = "Enter your email (and open this page from the payment return link)."; msg.className = "unlock-msg bad"; return; }
+      if (!ref || !email) { msg.textContent = "Enter your payment reference and buyer email."; msg.className = "unlock-msg bad"; return; }
       retrieveBtn.disabled = true;
-      fetch(L.CONFIG.paystackRetrieveUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reference: ref, email: email })
-      })
-        .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
-        .then(function (res) {
-          retrieveBtn.disabled = false;
-          if (res.ok && res.data && res.data.license_key) {
-            $("license-input").value = res.data.license_key;
-            msg.textContent = "Your key: " + res.data.license_key;
+      // Webhook race: Paystack may return the buyer before charge.success lands.
+      // Poll 4x, 5s apart, on 404/network errors before giving up.
+      for (var attempt = 1; attempt <= 4; attempt++) {
+        try {
+          var r = await fetch(L.CONFIG.paystackRetrieveUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reference: ref, email: email })
+          });
+          var data = await r.json().catch(function () { return {}; });
+          if (r.ok && data.license_key) {
+            $("license-input").value = data.license_key;
+            msg.textContent = "Your key: " + data.license_key;
             msg.className = "unlock-msg ok";
-            if (L.validateLicenseKey(res.data.license_key)) setUnlocked(true);
-          } else {
-            msg.textContent = (res.data && res.data.error) || "No paid order found for that reference and email.";
-            msg.className = "unlock-msg bad";
+            if (L.validateLicenseKey(data.license_key)) setUnlocked(true);
+            break;
           }
-        })
-        .catch(function () {
-          retrieveBtn.disabled = false;
-          msg.textContent = "Could not reach the license server. Try again.";
+          if (r.status === 404 && attempt < 4) {
+            msg.textContent = "Payment processing — waiting for Paystack confirmation… retry " + attempt + "/4";
+            msg.className = "unlock-msg";
+            await new Promise(function (res) { setTimeout(res, 5000); });
+            continue;
+          }
+          msg.textContent = data.error || "No paid order found for that reference and email.";
           msg.className = "unlock-msg bad";
-        });
+          break;
+        } catch (e) {
+          if (attempt < 4) {
+            msg.textContent = "Network hiccup — retrying… (" + attempt + "/4)";
+            msg.className = "unlock-msg";
+            await new Promise(function (res) { setTimeout(res, 5000); });
+            continue;
+          }
+          msg.textContent = "Could not reach the license server. Try again in a minute.";
+          msg.className = "unlock-msg bad";
+          break;
+        }
+      }
+      retrieveBtn.disabled = false;
     });
   }
   $("buy-btn").addEventListener("click", openBuy);
@@ -412,7 +425,8 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     lastCalc = inp;
     var grace = L.graceEnds(inp.completionMonth);
     var caps = L.deductionCaps(inp.grossMonthly, inp.allowancesMonthly);
-    var months = L.monthsToClear(inp.balance, caps.cap15WithAllowances || caps.cap15Gross);
+    var monthsBase = caps.cap15Gross > 0 ? caps.cap15Gross : (inp.employed === "no" ? 0 : caps.cap15WithAllowances);
+    var months = L.monthsToClear(inp.balance, monthsBase);
     var box = $("calc-result");
     box.className = "result show warn";
     $("calc-pill").textContent = "Estimate — verify in gazette";
@@ -429,6 +443,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
       ? "Ignoring interest, your balance clears in about " + months + " months at the 15% cap."
       : "Enter a balance and salary to estimate months to clear.");
     if (inp.employed === "no") lines.push("Not currently employed: no employer deductions now — but the grace clock and interest still run under the summaries. Keep your HELB statement handy.");
+    if (inp.employed === "self") lines.push("Self-employed: there is no employer to deduct from, so expect direct-payment arrangements under TEFA — confirm the exact channel in the gazetted regulations.");
     var ul = $("calc-lines");
     ul.innerHTML = "";
     lines.forEach(function (ln) {

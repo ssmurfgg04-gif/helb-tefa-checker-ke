@@ -2,6 +2,9 @@
 import { CONFIG, formatKes } from "../lib/logic.js";
 
 const price = formatKes(CONFIG.priceKes);
+const supportText = CONFIG.supportEmail
+  ? `contact ${CONFIG.supportEmail}`
+  : "contact the seller via the email on your Paystack receipt";
 ---
 
 <section class="block" id="pack" aria-labelledby="pack-title">
@@ -21,15 +24,17 @@ const price = formatKes(CONFIG.priceKes);
       <li><strong>Shareable by design</strong> — keys are honour-system and can be used by your whole comrades group. There is no DRM; buying supports keeping the free checker updated.</li>
     </ul>
     <button class="btn" id="buy-btn" type="button">Get the pack — <span data-price>{price}</span></button>
-    <p class="support-note">Support &amp; lost keys (for buyers who purchased from a seller): keep your M-Pesa payment message — show it to the seller for a reissued key. If a key does not unlock, the seller reissues it or refunds via M-Pesa. Keys are delivered by the seller (WhatsApp/checkout email), never by this website.</p>
+    <p class="support-note">Support &amp; lost keys: after Paystack payment your key is shown instantly on the return page and can be retrieved anytime below with your payment reference + email. Keep your Paystack receipt. If payment succeeds but no key issues within 10 minutes, {supportText} for reissue or a refund via Paystack. Keys for online purchases are issued automatically by this site's payment functions.</p>
     <form id="unlock-form" novalidate style="margin-top:18px">
       <label for="license-input">Already bought? Enter your license key</label>
       <input type="text" id="license-input" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="KEF-XXXXXX-XXXXXX" style="text-transform:uppercase">
       <button class="btn secondary small" type="submit">Unlock pack</button>
       <span id="unlock-msg" class="unlock-msg" role="status"></span>
     </form>
-    <div id="retrieve-wrap" hidden style="margin-top:16px">
-      <p style="margin:0 0 6px"><strong>Payment detected.</strong> Enter the email you paid with to retrieve your license key:</p>
+    <div id="retrieve-wrap" style="margin-top:16px">
+      <p style="margin:0 0 6px"><strong>Already paid? Retrieve your key.</strong> Use the reference from your Paystack return URL/receipt plus the email you paid with:</p>
+      <label for="retrieve-reference">Payment reference</label>
+      <input type="text" id="retrieve-reference" autocomplete="off" placeholder="SVK-…">
       <label for="retrieve-email">Buyer email</label>
       <input type="email" id="retrieve-email" autocomplete="email" placeholder="you@example.com">
       <button class="btn secondary small" id="retrieve-btn" type="button">Retrieve my key</button>

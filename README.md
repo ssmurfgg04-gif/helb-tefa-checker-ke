@@ -5,7 +5,7 @@ disbursement crisis — plus a KSh 499 one-time **Comrade Funding Pack**.
 
 **Live site:** https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/
 
-Everything runs locally in the browser. No accounts, no uploads, no analytics.
+Free tools run locally in the browser (no accounts/uploads/analytics). Buying the pack sends your email to Paystack and Supabase so your key can be issued and retrieved — see the privacy section on the site.
 
 ## What it does
 

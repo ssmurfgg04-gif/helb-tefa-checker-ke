@@ -1,8 +1,8 @@
 ---
 import { TEFA_BRANCHES } from "../lib/logic.js";
 
-// All four branches are server-rendered for SEO/AI crawlers; JS only toggles
-// which panel is visible (progressive enhancement, works without JS too).
+// All four branches are server-rendered into the HTML for SEO/AI crawlers;
+// JS toggles which panel is visible (without JS only the first panel shows).
 const branches = Object.entries(TEFA_BRANCHES).map(([key, b]) => ({ key, ...b }));
 ---
 
