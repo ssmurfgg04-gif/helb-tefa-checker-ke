@@ -214,3 +214,12 @@ test("checklists: exam clearance list exists", () => {
   assert.ok(list && list.items.length >= 4);
   assert.match(list.items.join(" "), /nominal roll/i);
 });
+
+test("decodeMessage negatives: loose phrasings do not over-fire", () => {
+  assert.ok(!L.decodeMessage("Your loan has been finalised").some((h) => h.id === "inactive-status"));
+  assert.ok(!L.decodeMessage("Dashboard shows batch pending disbursement").some((h) => h.id === "household-amount"));
+  assert.ok(!L.decodeMessage("late payment penalty").some((h) => h.id === "repayment-and-crb"));
+  assert.ok(!L.decodeMessage("Semester 2 fee balance is KES 40,000").some((h) => h.id === "first-time-vs-continuing"));
+  // intended hits still work after tightening
+  assert.ok(L.decodeMessage("finalising student confirmation needed").some((h) => h.id === "inactive-status"));
+});

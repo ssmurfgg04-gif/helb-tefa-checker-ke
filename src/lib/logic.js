@@ -412,7 +412,9 @@
     { publisher: "People Daily", date: "5 Dec 2026", url: "https://peopledaily.digital/news/tefa-replaces-helb-what-graduates-need-to-know-about-the-new-25-salary-deduction-rule", note: "Older Bill figures: 25% cap and 1 year grace. We show both until final rules are published." },
     { publisher: "StreamlineFeed (reporting HELB)", date: "10 Dec 2026", url: "https://streamlinefeed.co.ke/news/helb-clears-nine-student-loan-batches-for-december-disbursement", note: "Nine batches sent out by 4 Dec. HELB named two delay causes. Reports disagree on batch 7286 and 7289." },
     { publisher: "Capital FM", date: "9 Dec 2026", url: "https://capitalfm.africa/new-tefa-agency-to-take-over-helb-universities-fund-and-tvet-fund/", note: "TEFA law signed. Interest capped at 4%. Grace 24 months in signed summaries. Deductions capped at 15%." },
-    { publisher: "Kenyans.co.ke (reporting HELB)", date: "Nov 2026", url: "https://www.kenyans.co.ke/news/129069-helb-sets-january-timeline-semester-2-disbursement-cautions-students-against-re", note: "Semester 2 money comes in January. No new application is needed. You apply once per academic year." }
+    { publisher: "Kenyans.co.ke (reporting HELB)", date: "Nov 2026", url: "https://www.kenyans.co.ke/news/129069-helb-sets-january-timeline-semester-2-disbursement-cautions-students-against-re", note: "Semester 2 money comes in January. No new application is needed. You apply once per academic year." },
+    { publisher: "Kenyans.co.ke (reporting HELB)", date: "24 Nov 2026", url: "https://www.kenyans.co.ke/news/129648-helb-suspends-upkeep-payments-students-reported-inactive-universities", note: "HELB held upkeep for students marked inactive. A Dean letter helped. Ask your institution to confirm you are in session." },
+    { publisher: "The Daily Whistle", date: "6 Sep 2026, updated 5 Dec", url: "https://thedailywhistle.co.ke/opinion/helb-bombshell-students-shocked-as-new-household-fee-appears-on-dashboard-youll-pay-more-than-your-loan", note: "Students were confused by the new household amount on the dashboard. Reports say appeals open within 14 days. Confirm on the portal." }
   ];
 
 var FAQS = [
@@ -489,29 +491,29 @@ var FAQS = [
     },
     {
       id: "inactive-status",
-      pattern: /(no longer actively enrolled|inactive|finalis|finaliz|deferr|repeat|course limit|years exhausted)/i,
+      pattern: /(no longer actively enrolled|marked inactive|inactive student|deferr|repeat|course limit|years exhausted|not in session|finalising student|finalizing student)/i,
       title: "You may be marked as not actively studying",
-      meaning: "HELB can hold upkeep money when a student is marked inactive, repeating, deferred, or past the approved course years. This is separate from enrolment confirmation.",
+      meaning: "HELB can hold upkeep money when a student is marked inactive, repeating, deferred, or past the approved course years. This is linked to enrolment confirmation. The two checks often happen together.",
       next: "Ask your Dean for a letter confirming that you are actively in session. If you deferred or are repeating, ask the institution to write that clearly too. Source: HELB notice, 24 Nov 2026."
     },
     {
       id: "first-time-vs-continuing",
-      pattern: /(first[ -]?time|subsequent loan|apply again|apply afresh|another application|semester 2|second semester)/i,
+      pattern: /(first[ -]?time|subsequent loan|apply again|apply afresh|another application)/i,
       title: "First time or continuing? You apply once a year",
-      meaning: "First time applicants use the HEF portal, one form for loan and scholarship. Continuing students use *642#, the HELB app or the M-PESA mini app. Semester 2 money in January does not need a new application. You apply once per academic year.",
+      meaning: "First time applicants use the HEF portal. That is the official form for loan and scholarship together. Continuing students use *642#, the HELB app or the M-PESA mini app. Semester 2 money in January does not need a new application. You apply once per academic year.",
       next: "If this is your first time this year, use the HEF portal. If you already applied this academic year, use *642# to check status instead of applying again."
     },
     {
       id: "household-amount",
-      pattern: /(household|dashboard shows|more than my loan|why is my fee)/i,
+      pattern: /(household|more than my loan|why is my fee)/i,
       title: "What is the household amount?",
       meaning: "The new funding model splits your programme cost into three parts: scholarship, loan, and a household contribution based on assessed need. Many students see this amount on the dashboard and ask why it looks bigger than the loan. Published band tables disagree with each other, so your own portal statement is the authority.",
       next: "Check the breakdown on your portal statement first. If the household amount looks wrong, reports say you can appeal within 14 days on the portal. Confirm that window on the portal."
     },
     {
       id: "repayment-and-crb",
-      pattern: /(crb|blacklist|deduct\w* (before|while|already)|started deducting|penalt)/i,
-      title: "Repayment start and CRB questions",
+      pattern: /(crb|blacklist|deduct\w* (before|while|already)|started deducting|(loan|helb|repay\w*)[^\n.]{0,30}penalt)/i,
+      title: "Repayment start and CRB (Credit Reference Bureau) questions",
       meaning: "Repayment should start after your grace period. Reports still disagree on whether grace is 1 year or 2 years, and on the deduction cap. Public posts about penalties and CRB listing often have no official source, so do not rely on them.",
       next: "Use the calculator above to see both grace figures. Then ask HELB in writing for your official start date and balance. Keep that letter."
     }
