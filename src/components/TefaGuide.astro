@@ -9,14 +9,19 @@ const branches = Object.entries(TEFA_BRANCHES).map(([key, b]) => ({ key, ...b })
 <section class="block" id="tefa" aria-labelledby="tefa-title">
     <p class="eyebrow">The new law</p>
   <h2 id="tefa-title">2 · What TEFA means for you</h2>
-  <p class="section-sub">The Universities (Amendment) law creating TEFA was signed on <strong>9&nbsp;Dec&nbsp;2026</strong>. Under the signed framework summaries, TEFA succeeds HELB, the Universities Fund and the TVET Funding Board (regulations still pending).</p>
+  <p class="section-sub">Parliament passed a new law on <strong>9 Dec 2026</strong>. It creates TEFA to replace HELB, the Universities Fund and the TVET Funding Board. The final rules are not published yet. Pick your situation below.</p>
 
   <div class="conflict" id="tefa-conflict">
-    <b><span aria-hidden="true">⚠</span> One set of figures is still disputed — plan for the higher figure.</b><br>
-    Signed-Act summaries (9 Dec): grace period <strong>24 months</strong>, employer deductions capped at <strong>15%</strong> of salary.
-    Bill-stage reporting (5 Dec): <strong>1 year</strong> grace, <strong>25%</strong> cap.
-    TEFA regulations are not yet gazetted, so until they publish, budget using 25% / 1 year as your worst case.
+    <b><span aria-hidden="true">⚠</span> Officials still disagree on two figures. Plan with the higher one.</b><br>
+    Signed summaries (9 Dec) say: grace period <strong>24 months</strong>. Salary deductions capped at <strong>15%</strong>.<br>
+    Older Bill reports (5 Dec) say: grace period <strong>1 year</strong>. Deductions capped at <strong>25%</strong>.<br>
+    Until the final rules are published, plan with 25% and 1 year. That is the safer figure.
   </div>
+
+  <figure class="banner-figure">
+    <img src={`${import.meta.env.BASE_URL}images/tefa.webp`} alt="Illustration of stacked documents becoming a new document" width="1400" height="520" loading="lazy">
+    <figcaption>Same loan. New manager. Your debt carries over.</figcaption>
+  </figure>
 
   <div class="tabs" aria-label="Your situation" style="margin-top:16px">
     {branches.map((b, i) => (

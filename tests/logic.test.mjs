@@ -55,13 +55,13 @@ test("checkScam regression: Sheng lipia 500 bob haraka", () => {
 test("checkScam regression: legitimate funding-period expiry is NOT flagged", () => {
   const r = L.checkScam("Your approved funding period expires this month. Check portal.");
   assert.equal(r.verdict, "no-signals");
-  assert.match(r.headline, /NOT a clearance/);
+  assert.match(r.headline, /does not prove/i);
 });
 
 test("checkScam: clean official-style text passes with caveat", () => {
   const r = L.checkScam("HELB: Your loan report is available on the portal. All services are free. Dial *642# for updates.");
   assert.equal(r.verdict, "no-signals");
-  assert.match(r.headline, /verify on the official/i);
+  assert.match(r.headline, /check the official/i);
 });
 
 test("checkScam: empty input", () => {
@@ -147,7 +147,7 @@ test("calculator: report contains both grace dates, caps, dispute warning, discl
   assert.match(report, /Jun 2027/);
   assert.match(report, /KSh 15,000|15,000/);
   assert.match(report, /Not HELB, TEFA or financial advice/);
-  assert.match(report, /services are free/);
+  assert.match(report, /HELB is free/);
 });
 
 test("delay reasons: two HELB-named causes grouped separately from student-reported check", () => {

@@ -2,10 +2,11 @@
 ---
 
 <section class="block" id="calculator" aria-labelledby="calc-title">
-    <p class="eyebrow">Personalised estimate</p>
+  <p class="eyebrow">Personalised estimate</p>
   <h2 id="calc-title">4 · TEFA transition calculator (free)</h2>
-  <p class="section-sub">Your grace-period end dates and monthly deduction caps, worked out from the two conflicting published figure sets. Estimates only — TEFA regulations are not yet gazetted, so both figures are shown. Nothing you enter leaves your browser.</p>
+  <p class="section-sub">Work out two things: when your grace period ends, and the most your employer can deduct each month. The official figures still disagree, so we show both. Nothing you type here leaves your phone.</p>
 
+  <div class="split-media">
   <div class="card">
     <form id="calc-form" novalidate>
       <div class="grid2">
@@ -18,7 +19,7 @@
           <input type="number" id="calc-balance" inputmode="numeric" min="0" step="100" placeholder="e.g. 300000">
         </div>
         <div>
-          <label for="calc-salary">Monthly gross salary (KSh, 0 if not employed)</label>
+          <label for="calc-salary">Monthly gross salary (KSh. 0 if not employed)</label>
           <input type="number" id="calc-salary" inputmode="numeric" min="0" step="100" placeholder="e.g. 100000">
         </div>
         <div>
@@ -39,7 +40,12 @@
       <span class="pill warn" id="calc-pill">Estimate</span>
       <h3 class="result-title">Your TEFA transition estimate</h3>
       <ul id="calc-lines" role="status" aria-live="polite"></ul>
-      <p class="as-at">Assumptions: grace counted in whole months from your completion month — 12 months (Bill stage) vs 24 months (signed-Act summaries); deduction caps 25% vs 15%; interest capped at 4%/yr (signed summaries). Employer remittance timing per the gazetted regulations — verify before relying on any figure. Unlocked pack members can print this as a personal report below.</p>
+      <p class="as-at">How we calculate: grace is counted in whole months from your completion month. 12 months (old Bill) vs 24 months (signed summaries). Deduction caps: 25% vs 15%. Interest capped at 4% per year. The final rules are not published yet, so treat this as an estimate and confirm in the gazette. Pack members can print this as a personal report below.</p>
     </div>
+  </div>
+  <figure>
+    <img src={`${import.meta.env.BASE_URL}images/calculator.webp`} alt="Illustration of a calculator and coins" width="1000" height="760" loading="lazy">
+    <figcaption>Your loan balance, salary and completion month are all this calculator needs. Nothing is sent anywhere.</figcaption>
+  </figure>
   </div>
 </section>

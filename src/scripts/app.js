@@ -57,7 +57,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     var text =
       "HELB batch " + result.batch + ": " + result.headline +
       (result.asAt ? " (list as at " + result.asAt + ")" : "") +
-      ". HELB services are FREE — never pay KSh 500 to fast-track. Verify: portal / *642#. Independent tool, not HELB: " +
+      ". HELB is free. Never pay anyone for your loan. Check the portal or dial *642#. Independent tool, not HELB: " +
       L.CONFIG.canonicalUrl;
     btn.href = "https://wa.me/?text=" + encodeURIComponent(text);
   }
@@ -84,7 +84,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
       pill.className = "pill";
       $("batch-headline").textContent = r.headline;
       $("batch-body").textContent = "Listed as processed/disbursed does not always mean the money has landed. Confirm on your portal loan report or dial *642#, then check with your institution's finance office if the money still has not reflected after their normal clearing window.";
-      $("batch-note").textContent = "Batch list as at " + r.asAt + " (secondary reports). Verify on the official portal — lists go stale.";
+      $("batch-note").textContent = "Batch list as at " + r.asAt + " (secondary reports). Verify on the official portal: lists go stale.";
       setWaShareVisible(true, r);
     } else if (r.found && r.status === "disputed") {
       box.classList.add("warn");
@@ -92,15 +92,15 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
       pill.className = "pill warn";
       $("batch-headline").textContent = r.headline;
       $("batch-body").textContent = r.note;
-      $("batch-note").textContent = "Batch list as at " + r.asAt + ". Do not queue at the bank on a disputed list — check the portal first.";
+      $("batch-note").textContent = "Batch list as at " + r.asAt + ". Do not queue at the bank on a disputed list: check the portal first.";
       setWaShareVisible(true, r);
     } else {
       box.classList.add("warn");
       pill.textContent = "Not in the 4 Dec list";
       pill.className = "pill warn";
       $("batch-headline").textContent = r.headline;
-      $("batch-body").textContent = "That is common right now: HELB attributed delays on 10 Dec 2026 to expired approved funding periods and unconfirmed institutional enrolment. Work the reasons below, starting with enrolment confirmation at your institution.";
-      $("batch-note").textContent = "If someone offers to 'fast-track' this batch for KSh 500, that is the documented scam — see the Scam Shield below.";
+      $("batch-body").textContent = "This is common now. On 10 Dec 2026 HELB said delays happen when your funding period has ended, or your institution has not confirmed your enrolment. Start below. Ask your institution to confirm your enrolment.";
+      $("batch-note").textContent = "If someone asks you to pay to release this batch, do not pay. Use the message checker below.";
       setWaShareVisible(true, r);
     }
     scrollToEl(box);
@@ -133,7 +133,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     x.fillText("HELB BATCH CHECKER KE", 60, 100);
     x.fillStyle = "#9fb8cc";
     x.font = "600 26px system-ui, Arial";
-    x.fillText("Independent tool — not HELB", 60, 140);
+    x.fillText("Independent tool: not HELB", 60, 140);
     x.fillStyle = "#57e6a3";
     x.font = "600 34px system-ui, Arial";
     var subtitle = "Batch " + lastBatchResult.batch + (lastInstitution ? " · " + lastInstitution.substring(0, 40) : "");
@@ -143,10 +143,10 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     y = wrapText(x, lastBatchResult.headline, 60, y + 24, 1080, 48);
     x.font = "400 27px system-ui, Arial";
     x.fillStyle = "#9fb8cc";
-    y = wrapText(x, "Batch list as at 4 Dec 2026 · Verify: portal / *642# · HELB services are FREE — never pay KSh 500 to fast-track.", 60, y + 30, 1080, 38);
+    y = wrapText(x, "Batch list as at 4 Dec 2026. Check the portal or dial *642#. HELB is free. Never pay anyone for your loan.", 60, y + 30, 1080, 38);
     x.fillStyle = "#57e6a3";
     x.font = "700 28px system-ui, Arial";
-    x.fillText("Checked " + new Date().toISOString().slice(0, 10) + " · Independent — not HELB", 60, 545);
+    x.fillText("Checked " + new Date().toISOString().slice(0, 10) + " · Independent: not HELB", 60, 545);
     x.font = "600 26px system-ui, Arial";
     wrapText(x, L.CONFIG.canonicalUrl, 60, 585, 1080, 32);
 
@@ -155,7 +155,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
       a.download = "helb-batch-" + lastBatchResult.batch + ".png";
       a.href = pngUrl;
       a.click();
-      toast("Card downloaded — attach it in the comrades' WhatsApp group.");
+      toast("Card downloaded: attach it in the comrades' WhatsApp group.");
     }
     // Progressive enhancement: native share sheet with the PNG attached where supported.
     if (navigator.share && c.toBlob) {
@@ -164,7 +164,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
           navigator.share({ files: [new File([blob], "helb-batch.png", { type: "image/png" })], title: "HELB batch check" })
             .then(function () { toast("Shared. Asante!"); })
             .catch(function (err) {
-              if (err && err.name === "AbortError") toast("Share cancelled — use Download instead.");
+              if (err && err.name === "AbortError") toast("Share cancelled: use Download instead.");
               else download(c.toDataURL("image/png"));
             });
         } else {
@@ -200,15 +200,15 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     box.className = "result show";
     var hitsBox = $("scam-hits");
     hitsBox.innerHTML = "";
-    if (r.verdict === "likely-scam") { box.classList.add("bad"); pill.textContent = "Likely scam"; pill.className = "pill bad"; }
-    else if (r.verdict === "suspicious") { box.classList.add("warn"); pill.textContent = "Suspicious"; pill.className = "pill warn"; }
-    else { box.classList.add("warn"); pill.textContent = r.verdict === "empty" ? "Nothing checked" : "No known patterns — not cleared"; pill.className = "pill warn"; }
+    if (r.verdict === "likely-scam") { box.classList.add("bad"); pill.textContent = "Looks fake"; pill.className = "pill bad"; }
+    else if (r.verdict === "suspicious") { box.classList.add("warn"); pill.textContent = "Be careful"; pill.className = "pill warn"; }
+    else { box.classList.add("warn"); pill.textContent = r.verdict === "empty" ? "Nothing checked" : "No known patterns found"; pill.className = "pill warn"; }
     $("scam-headline").textContent = r.headline;
     r.hits.forEach(function (h) {
       var d = document.createElement("div");
       d.className = "hit";
       var b = document.createElement("b");
-      b.textContent = h.label + " — ";
+      b.textContent = h.label + ": ";
       d.appendChild(b);
       d.appendChild(document.createTextNode(h.advice));
       hitsBox.appendChild(d);
@@ -221,9 +221,9 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     var dlg = $("buy-dialog");
     if (typeof dlg.showModal === "function") {
       try { dlg.showModal(); }
-      catch (e) { toast("Payments opening soon — see the Funding Pack section."); scrollToEl($("pack")); }
+      catch (e) { toast("See the Funding Pack section to pay securely with Paystack."); scrollToEl($("pack")); }
     } else {
-      toast("Payments opening soon — see the Funding Pack section.");
+      toast("See the Funding Pack section to pay securely with Paystack.");
       scrollToEl($("pack"));
     }
   }
@@ -236,7 +236,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     if (L.CONFIG.paystackInitUrl) {
       $("buy-email-row").hidden = false;
       $("buy-dialog-body").textContent =
-        "Pay " + L.formatKes(L.CONFIG.priceKes) + " securely with Paystack (M-Pesa/card). Your license key is issued instantly after payment — keep the email you pay with.";
+        "Pay " + L.formatKes(L.CONFIG.priceKes) + " securely with Paystack (M-Pesa/card). Your license key is issued instantly after payment: keep the email you pay with.";
       showBuyDialog();
       return;
     }
@@ -284,7 +284,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
   var refInput = $("retrieve-reference");
   if (refInput && returnRef) refInput.value = returnRef;
   if (returnParams.get("payment") === "return") {
-    toast("Payment return detected — enter your checkout email to retrieve your key.");
+    toast("Payment return detected: enter your checkout email to retrieve your key.");
   }
   var retrieveBtn = $("retrieve-btn");
   if (retrieveBtn) {
@@ -312,17 +312,17 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
             break;
           }
           if (r.status === 404 && attempt < 4) {
-            msg.textContent = "Payment processing — waiting for Paystack confirmation… retry " + attempt + "/4";
+            msg.textContent = "Payment processing: waiting for Paystack confirmation… retry " + attempt + "/4";
             msg.className = "unlock-msg";
             await new Promise(function (res) { setTimeout(res, 5000); });
             continue;
           }
-          msg.textContent = (data.error || "No paid order found for that reference and email.") + " Payment confirmation can lag a few minutes — try again shortly with the same reference and email.";
+          msg.textContent = (data.error || "No paid order found for that reference and email.") + " Payment confirmation can lag a few minutes: try again shortly with the same reference and email.";
           msg.className = "unlock-msg bad";
           break;
         } catch (e) {
           if (attempt < 4) {
-            msg.textContent = "Network hiccup — retrying… (" + attempt + "/4)";
+            msg.textContent = "Network hiccup: retrying… (" + attempt + "/4)";
             msg.className = "unlock-msg";
             await new Promise(function (res) { setTimeout(res, 5000); });
             continue;
@@ -369,7 +369,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     var reg = $("f-reg").value.trim();
     var institution = $("f-institution").value.trim();
     if (!name || !reg || !institution) {
-      toast("Fill name, registration number and institution first — the letter needs them.");
+      toast("Fill name, registration number and institution first: the letter needs them.");
       (!name ? $("f-name") : !reg ? $("f-reg") : $("f-institution")).focus();
       return;
     }
@@ -386,13 +386,13 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     $("letter-out").value = letter;
     $("letter-out-wrap").hidden = false;
     document.body.classList.add("has-letter");
-    toast("Letter ready — copy it or print to PDF.");
+    toast("Letter ready: copy it or print to PDF.");
   });
   $("letter-copy").addEventListener("click", function () {
     var ta = $("letter-out");
     ta.select();
     function done(ok) {
-      toast(ok ? "Letter copied to clipboard." : "Copy was blocked — long-press the letter text to copy manually.");
+      toast(ok ? "Letter copied to clipboard." : "Copy was blocked: long-press the letter text to copy manually.");
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(ta.value).then(function () { done(true); }, function () { done(false); });
@@ -429,11 +429,11 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     var months = L.monthsToClear(inp.balance, monthsBase);
     var box = $("calc-result");
     box.className = "result show warn";
-    $("calc-pill").textContent = "Estimate — verify in gazette";
+    $("calc-pill").textContent = "Estimate: verify in gazette";
     $("calc-pill").className = "pill warn";
     var lines = [];
     lines.push(grace
-      ? "Grace period ends: " + grace.bill12 + " (Bill-stage 12 months, worst case) or " + grace.signed24 + " (signed-Act summary, 24 months). The published figures conflict — plan using the earlier date."
+      ? "Grace period ends: " + grace.bill12 + " (Bill-stage 12 months, worst case) or " + grace.signed24 + " (signed-Act summary, 24 months). The two published figures disagree. Plan with the earlier date to be safe."
       : "Enter your completion month to calculate grace-period end dates.");
     lines.push("Monthly deduction caps: " + L.formatKes(caps.cap15Gross) + " at 15% of gross" +
       (inp.allowancesMonthly > 0 ? ", " + L.formatKes(caps.cap15WithAllowances) + " at 15% if allowances count in the base" : "") +
@@ -444,8 +444,8 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
         ? "Ignoring interest, your balance clears in about " + months + " months at the 15% cap."
         : "Enter a balance and salary to estimate months to clear.");
     }
-    if (inp.employed === "no") lines.push("Not currently employed: no employer deductions now — but the grace clock and interest still run under the summaries. Keep your HELB statement handy.");
-    if (inp.employed === "self") lines.push("Self-employed: there is no employer to deduct from, so expect direct-payment arrangements under TEFA — confirm the exact channel in the gazetted regulations.");
+    if (inp.employed === "no") lines.push("Not currently employed: no employer deductions now: but the grace clock and interest still run under the summaries. Keep your HELB statement handy.");
+    if (inp.employed === "self") lines.push("Self-employed: there is no employer to deduct from, so expect direct-payment arrangements under TEFA: confirm the exact channel in the gazetted regulations.");
     var ul = $("calc-lines");
     ul.innerHTML = "";
     lines.forEach(function (ln) {
@@ -465,6 +465,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
         balance: lastCalc.balance,
         grossMonthly: lastCalc.grossMonthly,
         allowancesMonthly: lastCalc.allowancesMonthly,
+        employed: lastCalc.employed,
         generatedDate: new Date().toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" })
       });
       $("print-text").textContent = report;

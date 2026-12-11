@@ -10,24 +10,24 @@ const supportText = CONFIG.supportEmail
 <section class="block" id="pack" aria-labelledby="pack-title">
     <p class="eyebrow">One-time unlock</p>
   <h2 id="pack-title">5 · Comrade Funding Pack</h2>
-  <p class="section-sub">The batch checker, TEFA guide and scam shield above are free — no account needed. The one-time pack turns them into documents you can act with.</p>
+  <p class="section-sub">Everything above is free. No account needed. The pack below gives you documents you can print and use.</p>
 
   <div class="card">
     <div class="price-row">
-      <span class="was-price">{formatKes(CONFIG.wasPriceKes)}</span>
+      <span class="sr-only">Was:</span><span class="was-price">{formatKes(CONFIG.wasPriceKes)}</span>
       <span class="price" data-price>{price}</span>
-      <span class="holiday-badge">Jamhuri holiday · half off</span>
-      <span class="price-note">one-time · cheaper than the scammers' KSh 500 · no subscription</span>
+      <span class="holiday-badge">Holiday launch offer</span>
+      <span class="price-note">one-time payment. No subscription.</span>
     </div>
     <ul class="pack-list">
-      <li><strong>Personalised TEFA transition report</strong> — printable one-pager from the free calculator: your grace dates, deduction caps at 15% (vs 25%), 4% interest estimate and action checklist.</li>
-      <li><strong>Appeal / clarification letter generator</strong> — print-ready letter to HELB asking for your funding-period and enrolment status in writing.</li>
-      <li><strong>Finance-office visit checklist</strong> — the exact confirmations to get before January exams (enrolment, fee balance, exam eligibility).</li>
-      <li><strong>Document pack list</strong> — loan reports, enrolment proof and appeal evidence, in order.</li>
-      <li><strong>Shareable by design</strong> — keys are honour-system and can be used by your whole comrades group. There is no DRM; buying supports keeping the free checker updated.</li>
+      <li><strong>Your TEFA report, printed.</strong> Your grace dates, monthly deduction caps and a simple checklist.</li>
+      <li><strong>Letter generator.</strong> A ready-to-print letter asking HELB to confirm your status in writing.</li>
+      <li><strong>Finance office checklist.</strong> What to ask before the January exams.</li>
+      <li><strong>Document list.</strong> Which papers to take, in order.</li>
+      <li><strong>Share it with your group.</strong> One key can be shared with your comrades. Buying also helps keep the free checker running.</li>
     </ul>
-    <button class="btn" id="buy-btn" type="button">Get the pack — <span data-price>{price}</span></button>
-    <p class="support-note">Support &amp; lost keys: after Paystack payment your key is shown instantly on the return page and can be retrieved anytime below with your payment reference + email. Keep your Paystack receipt. If payment succeeds but no key issues within 10 minutes, {supportText} for reissue or a refund via Paystack. Keys for online purchases are issued automatically by this site's payment functions.</p>
+    <button class="btn" id="buy-btn" type="button">Get the pack: <span data-price>{price}</span></button>
+    <p class="support-note">Help and lost keys: after you pay, your key shows on this site straight away. You can get it again below with your payment reference and email. Keep your Paystack receipt. If you paid but got no key after 10 minutes, {supportText} for a new key or a refund through Paystack.</p>
     <form id="unlock-form" novalidate style="margin-top:18px">
       <label for="license-input">Already bought? Enter your license key</label>
       <input type="text" id="license-input" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="KEF-XXXXXX-XXXXXX" style="text-transform:uppercase">
@@ -45,12 +45,17 @@ const supportText = CONFIG.supportEmail
     </div>
   </div>
 
+  <figure class="banner-figure">
+    <img src={`${import.meta.env.BASE_URL}images/pack.webp`} alt="Illustration of a folder with a checklist" width="1000" height="700" loading="lazy">
+    <figcaption>Report, letter and checklist. All in one pack.</figcaption>
+  </figure>
+
   <div id="pack-locked" class="locked" aria-live="polite">
     <div class="veil">
       <div>
         <strong class="veil-title"><span aria-hidden="true">🔒</span> Pack content locked</strong><br>
         Appeal letter generator, checklists and printables unlock here.<br>
-        <a href="#pack" id="veil-buy-link" style="font-weight:700;color:var(--green-dark)">Get the Funding Pack — <span data-price>{price}</span></a>
+        <a href="#pack" id="veil-buy-link" style="font-weight:700;color:var(--green-dark)">Get the Funding Pack: <span data-price>{price}</span></a>
       </div>
     </div>
     <h3 style="color:var(--navy)">Appeal letter generator (preview)</h3>
@@ -89,7 +94,7 @@ const supportText = CONFIG.supportEmail
         </div>
         <label for="f-issue">What is the issue?</label>
         <select id="f-issue">
-          <option value="my disbursement remains pending and no reason has been shown on my loan report">Batch silent — no disbursement, no reason shown</option>
+          <option value="my disbursement remains pending and no reason has been shown on my loan report">Batch silent: no disbursement, no reason shown</option>
           <option value="my enrolment may not have been confirmed by my institution">Enrolment possibly not confirmed</option>
           <option value="my approved funding period may have expired before disbursement">Funding period may have expired</option>
           <option value="my loan report shows an amount that does not match my award">Loan report amount looks wrong</option>
@@ -106,20 +111,20 @@ const supportText = CONFIG.supportEmail
 
     <div class="card">
       <h3>Print my TEFA report</h3>
-      <p style="color:var(--muted);margin-top:0">Run the free TEFA calculator above first — this prints a personalised one-page report (grace dates, deduction caps, interest estimate, checklist) with your numbers.</p>
+      <p style="color:var(--muted);margin-top:0">Run the free TEFA calculator above first: this prints a personalised one-page report (grace dates, deduction caps, interest estimate, checklist) with your numbers.</p>
       <button class="btn secondary small" id="report-print-btn" type="button">Print my TEFA report</button>
     </div>
 
     <div class="card checklist">
       <h3>Finance-office + exam-risk checklist</h3>
-      <p style="color:var(--muted);margin-top:0">The Kenya Times (1 Dec 2026) reported TUK's 30 Nov notice: balances after 4 Dec meant deferral and no exam eligibility for the 11–23 Jan sitting. Confirm your own institution's position in person:</p>
+      <p style="color:var(--muted);margin-top:0">In late November, TUK told students with unpaid balances after 4 Dec that they must defer. They also could not sit the January exams. The Kenya Times reported this on 1 Dec 2026. Ask your own institution where you stand.</p>
       <label><input type="checkbox" data-check="enrolment"> Ask finance/registrar to confirm your enrolment was submitted to HELB and accepted</label>
       <label><input type="checkbox" data-check="loanreport"> Print your HELB portal loan report (batch + amount) and keep a copy</label>
       <label><input type="checkbox" data-check="balance"> Get your fee balance statement in writing</label>
       <label><input type="checkbox" data-check="eligibility"> Confirm whether you are eligible to sit the January exams, and what clears you</label>
       <label><input type="checkbox" data-check="defer"> If deferral is forced, get the deferment form, deadline and fee consequences in writing</label>
       <label><input type="checkbox" data-check="appeal"> Submit the generated letter and keep a stamped copy with a reference number</label>
-      <label><input type="checkbox" data-check="noscam"> Report any “pay to fast-track” messages — HELB services are free</label>
+      <label><input type="checkbox" data-check="noscam"> Report messages that ask you to pay for your loan. HELB is free</label>
     </div>
   </div>
 </section>

@@ -17,16 +17,16 @@ import { SOURCES, FAQS, FUNDING_FACTS } from "../lib/logic.js";
 <section class="block" aria-labelledby="sources-title">
   <h2 id="sources-title">Sources &amp; honesty notes</h2>
   <div class="card">
-    <p style="color:var(--muted);margin-top:0">Facts last verified {FUNDING_FACTS.lastVerified} against the sources below. They will be updated when TEFA regulations gazette.</p>
+    <p style="color:var(--muted);margin-top:0">We last checked these facts on {FUNDING_FACTS.lastVerified}. We will update them when TEFA publishes the final rules.</p>
     <ul class="sources">
       {SOURCES.map((s) => (
         <li>
           <a href={s.url} target="_blank" rel="noopener">{s.publisher} ({s.date})</a>
-          {" — "}{s.note}
+          {": "}{s.note}
         </li>
       ))}
     </ul>
-    <p><strong>Not official.</strong> Independent student-help tool, not affiliated with HELB, TEFA, KUCCPS or any university. Batch lists come from secondary reports as at 4&nbsp;Dec&nbsp;2026, go stale fast, and must be verified on the official HELB portal or *642# and with your institution's finance office.</p>
-    <p><strong>Privacy.</strong> The free tools (batch checker, TEFA calculator, scam shield, letter generator) process everything only in your browser — nothing you type there is sent anywhere. Checklist progress and unlock state stay on this device (localStorage). <strong>Payment exception:</strong> if you buy the Funding Pack, the email you enter is shared with Paystack (payment processor) and stored with your payment reference and license key in Supabase (`license_orders`) solely so your key can be retrieved and reissued. Those records are kept for that purpose; to request deletion, contact the seller via the support route in your Paystack receipt. This site is hosted on GitHub Pages, which sees normal web request logs (IP/browser) like any website.</p>
+    <p><strong>Not official.</strong> This is an independent help tool. It is not HELB, TEFA, KUCCPS or any university. Batch lists come from news reports as at 4 Dec 2026. They go out of date fast. Always check the HELB portal or dial *642#, and ask your institution's finance office.</p>
+    <p><strong>Privacy.</strong> The free tools work only in your browser. Nothing you type there is sent anywhere. Your checklist and unlock state stay on this device. <strong>One exception: payment.</strong> If you buy the pack, your email goes to Paystack to take payment. We also store your email, payment reference and key in Supabase, so you can get your key again. We keep these only for that. To ask us to delete them, use the support route in your Paystack receipt. This site sits on GitHub Pages. Like any website, it sees normal visit logs such as IP address and browser. Our fonts load from Google Fonts, so Google sees your visit too.</p>
   </div>
 </section>

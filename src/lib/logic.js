@@ -3,10 +3,10 @@
  * No network calls: everything runs locally in the user's browser.
  *
  * Sources (checked 11 Dec 2026):
- * - Citizen Digital, 8 Dec 2026: HELB warns against KSh 500 "fast track" SMS scam;
+ * - Citizen Digital, 8 Dec 2026: HELB warns about fake SMS messages that ask students to pay;
  *   all HELB verification/disbursement services are entirely free.
  * - The Kenya Times, 1 Dec 2026: HELB deficit KSh 86.7bn, 380,000+ students
- *   without expected 2026/27 loans; TUK notice dated 30 Nov 2026 — balances
+ *   without expected 2026/27 loans; TUK notice dated 30 Nov 2026: balances
  *   after 4 Dec mean deferral, exams 11-23 Jan 2027.
  * - allAfrica, 9 Dec 2026: TEFA Act signed; succeeds HELB, Universities Fund
  *   Board and TVET Funding Board; interest capped at 4%/yr; grace extended
@@ -42,7 +42,7 @@
     // Optional public support email shown to buyers. Leave empty until set.
     supportEmail: "",
     priceKes: 50,
-    wasPriceKes: 99,
+    wasPriceKes: 499,
     packName: "Comrade Funding Pack",
     canonicalUrl: "https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/"
   };
@@ -67,19 +67,19 @@
       group: "named",
       code: "funding-period-expired",
       title: "Your approved funding period may have expired",
-      body: "HELB said on 10 Dec 2026 that some delays come from approved funding periods that have expired or been completed. If you are past your approved duration, funds are not released until your status is regularised."
+      body: "HELB said on 10 Dec 2026 that some delays happen because your approved funding period has ended. If you are past your approved time, money will not be released until your record is fixed."
     },
     {
       group: "named",
       code: "enrolment-unconfirmed",
       title: "Your institution may not have confirmed your enrolment",
-      body: "HELB also cited unconfirmed institutional enrolment. When a batch is silent, the highest-value step is asking your institution's finance/registrar office to confirm that your enrolment was submitted and accepted."
+      body: "HELB also said some delays happen because your institution has not confirmed that you are still studying there. If your batch is silent, ask the finance or registrar office to confirm that they sent your enrolment and HELB accepted it."
     },
     {
       group: "other",
       code: "released-not-received",
       title: "Also check: released does not always mean received",
-      body: "This one is from student reports, not HELB. Check your portal loan report and dial *642# before assuming payment failed. If the portal shows paid but your bank/M-Pesa has nothing after the institution's normal clearing window, take a screenshot to the finance office."
+      body: "Students report this one. It is not from HELB. Check your loan report on the portal and dial *642#. If the portal says paid but your bank or M-Pesa has nothing, take a screenshot to the finance office."
     }
   ];
 
@@ -94,10 +94,10 @@
       return { batch: "", found: false, error: "Enter a batch number (4 digits, e.g. 7291)." };
     }
     if (/\D/.test(batch)) {
-      return { batch: batch, found: false, error: "Batch numbers are digits only — check the number on your portal loan report and try again." };
+      return { batch: batch, found: false, error: "Batch numbers are digits only: check the number on your portal loan report and try again." };
     }
     if (batch.length !== 4) {
-      return { batch: batch, found: false, error: "HELB batch numbers in the December lists are 4 digits. Your entry has " + batch.length + " — check your portal loan report." };
+      return { batch: batch, found: false, error: "HELB batch numbers in the December lists are 4 digits. Your entry has " + batch.length + ": check your portal loan report." };
     }
     var hit = BATCHES[batch];
     if (hit) {
@@ -109,7 +109,7 @@
         note: hit.note || "",
         headline:
           hit.status === "disputed"
-            ? "Batch " + batch + " is disputed in reports — verify before you rely on it"
+            ? "Batch " + batch + " is disputed in reports: verify before you rely on it"
             : "Batch " + batch + " was listed as processed/disbursed as at " + hit.asAt
       };
     }
@@ -127,40 +127,40 @@
     {
       id: "pay-to-expedite",
       pattern: /(pay|send|deposit|tuma|lipia|changia)[^.\n]{0,60}(ksh|kes|shillings?|sh)?\s?500(\s?bob)?|(ksh|kes|sh)\s?[\d,]+[^.\n]{0,60}(expedite|fast|hurry|haraka|unlock|release|verify|verification|process|fee|loan)|(500\s?bob)[^.\n]{0,60}(haraka|quick|fast|unlock|loan|upewe|release)/i,
-      label: "Asks for KSh 500 to release/fast-track funds",
-      advice: "HELB states all verification and disbursement services are entirely free (Citizen, 8 Dec 2026). Do not pay."
+      label: "Asks you to pay money to get your loan faster",
+      advice: "HELB services are free. HELB warned about these messages on 8 Dec 2026. Do not pay."
     },
     {
       id: "pay-to-verify",
       pattern: /(pay|send|tuma|lipia)[^.\n]{0,60}(verify|verification|confirm|unlock)[^.\n]{0,60}(helb|loan|account|funds)|(verify|unlock)[^.\n]{0,60}(helb|loan|account|funds)[^.\n]{0,60}(pay|send|tuma|lipia|500)/i,
-      label: "Asks you to pay for 'verification' or to 'unlock' your loan",
-      advice: "HELB never charges for verification or unlocking. Treat any pay-to-verify message as a scam."
+      label: "Asks you to pay to verify or unlock your loan",
+      advice: "HELB never charges for verification or unlocking. Do not pay."
     },
     {
       id: "paybill-request",
       pattern: /(paybill|till number|account number)[^.\n]{0,80}(\d{5,})/i,
-      label: "Directs payment to a paybill/till number",
-      advice: "HELB does not collect fees through paybill messages from unknown senders. Stop and verify on the official portal first."
+      label: "Tells you to pay a paybill or till number",
+      advice: "HELB does not collect money through messages from unknown senders. Stop. Check the official portal first."
     },
     {
       id: "urgency",
       urgencyOnly: true,
       pattern: /(haraka|last chance|act now|within \d+ hours?|today only|expire[s]? (today|now|in \d+))/i,
-      label: "Uses urgency pressure together with a payment/action request",
-      advice: "Scams rush you so you do not think. Screenshot the message and check with HELB through official channels before doing anything."
+      label: "Pressures you to act fast and pay",
+      advice: "Fake messages rush you so you do not think. Take a screenshot. Check with HELB on the official portal first."
     },
     {
       id: "unofficial-sender-hint",
       pattern: /(from|sender)[^.\n]{0,30}(unknown|unrecognised|unrecognized|\d{9,})/i,
       label: "Sender looks unofficial",
-      advice: "The December scam used unrecognised numbers. Ignore unsolicited HELB payment requests and report the sender."
+      advice: "Fake messages often come from unknown numbers. Ignore them and report the sender."
     }
   ];
 
   function checkScam(text) {
     var message = String(text == null ? "" : text);
     if (!message.trim()) {
-      return { verdict: "empty", score: 0, hits: [], headline: "Paste the message first — nothing has been checked yet." };
+      return { verdict: "empty", score: 0, hits: [], headline: "Paste the message first: nothing has been checked yet." };
     }
     var hits = [];
     var hasPayContext = PAY_ACTION_RE.test(message);
@@ -177,10 +177,10 @@
       hits: hits,
       headline:
         verdict === "likely-scam"
-          ? "This message matches multiple HELB scam patterns — do not pay."
+          ? "This message looks fake. Do not pay."
           : verdict === "suspicious"
-            ? "This message matches a known HELB scam pattern — verify before acting."
-            : "No known patterns from the documented December scams were found. That is NOT a clearance — still verify on the official HELB portal before paying anyone anything."
+            ? "This message looks suspicious. Check the portal before you act."
+            : "We found no known fake-message patterns. That does not prove it is real. Still check the official HELB portal before you pay anyone."
     };
   }
 
@@ -188,33 +188,33 @@
     continuing: {
       title: "Continuing student",
       points: [
-        "Your existing HELB loan is not cancelled: signed-Act summaries report that TEFA takes over outstanding HELB balances and recovery (allAfrica, 9 Dec 2026 summary). TEFA regulations are still pending, so confirm details with your institution.",
-        "Continuing students are reported not to reapply mid-stream for second-semester funding. Disbursement still depends on confirmed enrolment and an active approved funding period — the two delay causes HELB named on 10 Dec.",
-        "If your batch is silent, work the delay checklist below before assuming TEFA changes anything for you this semester."
+        "Your HELB loan is not cancelled. Reports say TEFA will take over old HELB loans and repayments. The final rules are not published yet. Confirm details with your institution.",
+        "You do not reapply midway for second semester money. Payment still depends on two things: your institution confirms you are studying there, and your approved funding period is still open.",
+        "If your batch is silent, use the checklist below first. TEFA does not fix a silent batch this semester."
       ]
     },
     new: {
       title: "New entrant (2026/27)",
       points: [
-        "New university/TVET funding now runs through the TEFA framework signed into law on 9 Dec 2026, replacing HELB, the Universities Fund and the TVET Funding Board (allAfrica summary).",
-        "Placement into public tertiary institutions is reported to remain with KUCCPS under the signed framework summaries; regulations are still pending.",
-        "The KSh 86.7bn HELB deficit (380,000+ students, Kenya Times 1 Dec) shows why approvals are not the same as disbursement — keep enrolment confirmations and loan reports saved."
+        "New funding for university and TVET now runs through TEFA. The law was signed on 9 Dec 2026. It replaces HELB, the Universities Fund and the TVET Funding Board.",
+        "Reports say KUCCPS will still place students into public universities and TVET colleges. Final rules are still pending.",
+        "Approval is not the same as payment. HELB owes students over KSh 86bn, and more than 380,000 students are still waiting (Kenya Times, 1 Dec). Keep your enrolment confirmation and loan reports safe."
       ]
     },
     graduate: {
       title: "Graduate / in repayment",
       points: [
-        "Interest is capped at 4% per year under the signed-Act summaries (allAfrica, 9 Dec 2026).",
-        "Signed-Act summaries report a 24-month grace period and employer deductions capped at 15% of salary. Bill-stage reporting (People Daily, 5 Dec) said 1 year and 25%. TEFA regulations have not been gazetted yet, so treat the higher figure as your planning worst case until the regulations publish.",
-        "Your old HELB debt is not cancelled; TEFA succeeds HELB for recovery (summaries, 9 Dec 2026)."
+        "Interest is capped at 4% per year, reports say. Source: allAfrica summary, 9 Dec 2026.",
+        "Reports disagree. Signed summaries say a 24 month grace period and deductions capped at 15% of salary. Older Bill reports say 1 year and 25%. Until final rules are published, plan with the higher figure. That is 25% and 1 year.",
+        "Your old HELB debt is not cancelled. TEFA will handle repayment of old loans."
       ]
     },
     tvet: {
       title: "TVET student",
       points: [
-        "The TVET Funding Board is succeeded by TEFA under the 9 Dec 2026 signing (allAfrica summary).",
-        "Keep your institution's enrolment confirmation current — unconfirmed enrolment is a named cause of disbursement delays (HELB, 10 Dec 2026).",
-        "For TVET-specific deadlines, your institution's finance office notice beats national summaries every time."
+        "TEFA now covers TVET funding. It replaces the TVET Funding Board under the law signed on 9 Dec 2026.",
+        "Keep your institution's enrolment confirmation current: unconfirmed enrolment is a named cause of disbursement delays (HELB, 10 Dec 2026).",
+        "For TVET dates, trust your institution's finance office notice most."
       ]
     }
   };
@@ -242,7 +242,7 @@
       "Higher Education Loans Board (HELB)",
       "Nairobi, Kenya",
       "",
-      "RE: REQUEST FOR CLARIFICATION AND REGULARISATION OF DISBURSEMENT — " + name.toUpperCase() + " (" + reg + ")",
+      "RE: REQUEST FOR CLARIFICATION AND REGULARISATION OF DISBURSEMENT: " + name.toUpperCase() + " (" + reg + ")",
       "",
       "Dear Sir/Madam,",
       "",
@@ -333,7 +333,7 @@
     var months15 = monthsToClear(balance, monthsBaseFor(caps, inp.employed));
     var interest4 = annualInterest(balance, 4);
     var lines = [
-      "TEFA TRANSITION REPORT — " + (inp.generatedDate || "[date]"),
+      "TEFA TRANSITION REPORT: " + (inp.generatedDate || "[date]"),
       "Independent estimate. Not HELB, TEFA or financial advice. Verify every rule against the gazetted Act and TEFA regulations.",
       "",
       "Your inputs:",
@@ -358,7 +358,7 @@
       "1. Get your HELB statement and check the balance before TEFA recovery starts.",
       "2. Confirm your completion date with your institution (it drives the grace clock).",
       "3. If your balance looks wrong, dispute it with HELB now while records exist.",
-      "4. Ignore any message asking you to pay to fast-track or verify — HELB services are free.",
+      "4. Ignore messages that ask you to pay for your loan. HELB is free.",
       "5. Keep this report with your loan reports; re-check when TEFA regulations gazette."
     ];
     return lines.filter(function (l) { return l !== ""; }).join("\n");
@@ -369,7 +369,7 @@
     return "KSh " + v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   }
 
-  // License keys for the paid pack are minted by scripts/make-key.js (Node only —
+  // License keys for the paid pack are minted by scripts/make-key.js (Node only,
   // the minting function is deliberately NOT exported to the browser).
   // IMPORTANT, disclosed in the UI: this is honour-system gating, not DRM.
   // Anyone who reads the page source can reconstruct the checksum, and keys
@@ -406,37 +406,37 @@
   };
 
   var SOURCES = [
-    { publisher: "Citizen Digital", date: "8 Dec 2026", url: "https://citizen.digital/article/helb-warns-students-against-ksh500-scam-promising-faster-loan-disbursement-n395282", note: "HELB warns against the KSh 500 fast-track SMS scam; all services free." },
-    { publisher: "The Kenya Times", date: "1 Dec 2026", url: "https://thekenyatimes.com/education/kenyan-universities-issue-fee-ultimatums-as-students-face-deferment-ahead-of-exams", note: "KSh 86.7bn deficit, 380,000+ students, TUK 30 Nov notice / 4 Dec ultimatum for 11-23 Jan exams." },
-    { publisher: "allAfrica", date: "9 Dec 2026", url: "https://allafrica.com/stories/202612090252.html", note: "TEFA signed; succeeds HELB/UF/TVET Board; 4% interest cap; 24-month grace; 15% deduction cap." },
-    { publisher: "People Daily", date: "5 Dec 2026", url: "https://peopledaily.digital/news/tefa-replaces-helb-what-graduates-need-to-know-about-the-new-25-salary-deduction-rule", note: "Bill-stage figures: 25% cap, 1-year grace. Shown as a conflict until regulations gazette." },
-    { publisher: "StreamlineFeed (reporting HELB)", date: "10 Dec 2026", url: "https://streamlinefeed.co.ke/news/helb-clears-nine-student-loan-batches-for-december-disbursement", note: "Nine batches processed/disbursed as at 4 Dec; delay causes (expired funding periods, unconfirmed enrolment). Reports disagree on batch 7286 vs 7289." }
+    { publisher: "Citizen Digital", date: "8 Dec 2026", url: "https://citizen.digital/article/helb-warns-students-against-ksh500-scam-promising-faster-loan-disbursement-n395282", note: "HELB warns about fake messages that ask students to pay. All HELB services are free." },
+    { publisher: "The Kenya Times", date: "1 Dec 2026", url: "https://thekenyatimes.com/education/kenyan-universities-issue-fee-ultimatums-as-students-face-deferment-ahead-of-exams", note: "HELB is short by KSh 86.7bn. Over 380,000 students are waiting. TUK gave a 4 Dec deadline for January exams." },
+    { publisher: "allAfrica", date: "9 Dec 2026", url: "https://allafrica.com/stories/202612090252.html", note: "TEFA law signed. It replaces HELB and two other funds. Interest capped at 4%. Grace 24 months. Deductions capped at 15%." },
+    { publisher: "People Daily", date: "5 Dec 2026", url: "https://peopledaily.digital/news/tefa-replaces-helb-what-graduates-need-to-know-about-the-new-25-salary-deduction-rule", note: "Older Bill figures: 25% cap and 1 year grace. We show both until final rules are published." },
+    { publisher: "StreamlineFeed (reporting HELB)", date: "10 Dec 2026", url: "https://streamlinefeed.co.ke/news/helb-clears-nine-student-loan-batches-for-december-disbursement", note: "Nine batches sent out by 4 Dec. HELB named two delay causes. Reports disagree on batch 7286 and 7289." }
   ];
 
 var FAQS = [
   {
-    q: "Is HELB batch 7291 (and 7215, 7259, 7288, 7290-7294) disbursed?",
-    a: "Secondary reports list batches 7215, 7259, 7288 and 7290-7294 as processed/disbursed as at 4 Dec 2026, with 7286 vs 7289 disputed between reports. Listed does not always mean received: confirm on your HELB portal loan report or dial *642#, then check with your institution's finance office."
+    q: "Is HELB batch 7291 disbursed?",
+    a: "News reports list batches 7215, 7259, 7288 and 7290 to 7294 as sent out by 4 Dec 2026. Reports disagree on 7286 and 7289. Listed does not always mean the money has arrived. Check your portal loan report or dial *642#. Then ask your finance office if the money is still not there."
   },
   {
-    q: "HELB is asking me to pay KSh 500 to fast-track my loan. Is that legit?",
-    a: "No. On 8 Dec 2026 HELB warned (via Citizen Digital) that scammers are sending SMS messages demanding KSh 500 to fast-track disbursement. HELB states all verification and disbursement services are entirely free. Never pay."
+    q: "A message asks me to pay for my HELB loan. Is that real?",
+    a: "No. On 8 Dec 2026 HELB warned students about fake messages that ask for payment to release a loan faster. HELB services are free. Do not pay anyone. Check the message with the checker above, then check the official portal."
   },
   {
-    q: "What is TEFA, and does it cancel my HELB loan?",
-    a: "TEFA was created by law signed on 9 Dec 2026 and, under the signed framework summaries, succeeds HELB, the Universities Fund Board and the TVET Funding Board. Existing HELB debt is not cancelled; summaries report TEFA takes over outstanding balances and recovery. TEFA regulations are still pending publication."
+    q: "What is TEFA? Does it cancel my HELB loan?",
+    a: "TEFA is the new body created by the law signed on 9 Dec 2026. It replaces HELB, the Universities Fund and the TVET Funding Board. Your HELB loan is not cancelled. TEFA will handle old loans and repayments. Final rules are not published yet."
   },
   {
-    q: "Under TEFA, when do I start repaying and how much can be deducted from salary?",
-    a: "Signed-Act summaries report a 24-month grace period, interest capped at 4% per year, and employer deductions capped at 15% of salary. Bill-stage reporting (5 Dec 2026) said 1 year and 25%. Until regulations gazette, plan using the higher figure (25%, 1 year) as your worst case."
+    q: "When do I start repaying TEFA loans? How much can they take from salary?",
+    a: "Reports disagree. Signed summaries say: 24 months grace period, deductions capped at 15% of salary, interest capped at 4% per year. Older Bill reports say: 1 year grace, 25% cap. Until final rules are published, plan with the higher figure."
   },
   {
-    q: "How is my TEFA grace-period end date calculated?",
-    a: "Add the grace period to your course completion month: 12 months using Bill-stage figures, or 24 months using signed-Act summaries. The two published figures conflict and TEFA regulations are not yet gazetted, so plan using the earlier date. Your exact completion month from your institution drives the clock — confirm it with the registrar."
+    q: "How is my grace period end date worked out?",
+    a: "Add the grace period to your completion month. That is 12 months in the old Bill, or 24 months in the signed summaries. We cannot be sure which one will apply until final rules are published. Plan with the earlier date. Confirm your exact completion month with your registrar."
   },
   {
-    q: "My batch is not in the 4 Dec list. Why is my HELB disbursement delayed?",
-    a: "On 10 Dec 2026 HELB attributed delays to expired approved funding periods and unconfirmed institutional enrolment. The highest-value step is asking your institution's finance or registrar office to confirm your enrolment was submitted and accepted, then checking your portal loan report."
+    q: "My batch is not in the 4 Dec list. Why is my money delayed?",
+    a: "On 10 Dec 2026 HELB gave two reasons. One: your approved funding period has ended. Two: your institution has not confirmed you are still studying there. The most useful step is to ask your institution to confirm your enrolment. Then check your loan report."
   }
 ];
 

@@ -1,6 +1,6 @@
 # Comrade Funding Checker KE
 
-> Free, independent HELB batch checker, TEFA transition explainer and SMS scam shield for Kenyan students. Not affiliated with HELB, TEFA or KUCCPS. Free tools run entirely in the visitor's browser and collect nothing. Optional Funding Pack payments (KES 499 via Paystack) store the buyer email + payment reference in Supabase solely to issue/retrieve the license key.
+> Free, independent HELB batch checker, TEFA transition explainer and fake message checker for Kenyan students. Not affiliated with HELB, TEFA or KUCCPS. Free tools run entirely in the visitor's browser and collect nothing. Optional Funding Pack payments (KES 50 via Paystack) store the buyer email + payment reference in Supabase solely to issue/retrieve the license key.
 
 Key facts (checked 11 Dec 2026):
 - HELB has a KSh 86.7bn deficit; 380,000+ students are without expected 2026/27 loans (The Kenya Times, 1 Dec 2026).
@@ -9,4 +9,4 @@ Key facts (checked 11 Dec 2026):
 - Scam alert (Citizen Digital, 8 Dec 2026): SMS messages demanding KSh 500 to fast-track HELB disbursement are scams. HELB services are entirely free.
 
 Pages:
-- [HELB Batch Checker + TEFA Guide](https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/): batch lookup, TEFA explainer by student type, transition calculator, SMS scam shield, FAQ, sources. Payments via Paystack; keys auto-issued by Supabase Edge Functions.
+- [HELB Batch Checker + TEFA Guide](https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/): batch lookup, TEFA explainer by student type, transition calculator, fake message checker, FAQ, sources. Payments via Paystack; keys auto-issued by Supabase Edge Functions.
