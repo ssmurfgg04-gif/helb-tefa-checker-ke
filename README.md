@@ -29,7 +29,7 @@ Everything runs locally in the browser. No accounts, no uploads, no analytics.
 
 ## Monetisation setup (5 minutes, owner)
 
-Set ONE channel in `CONFIG` in `logic.js` — until then the Buy button
+Set ONE channel in `CONFIG` in `src/lib/logic.js` — until then the Buy button
 honestly says payments are opening soon (no fake waitlist collection):
 
 1. **WhatsApp/M-Pesa (simplest for KE):** set `whatsappNumber` (digits only,
@@ -88,3 +88,48 @@ must be verified on the official HELB portal / *642# and with your
 institution's finance office.
 
 MIT licensed — see `LICENSE`.
+
+
+## Payments & secrets runbook
+
+**Callback (return) URL** — give this to Paystack / it is already passed as
+`callback_url` by the init function:
+`https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/?payment=return`
+(Paystack appends `?reference=…&trxref=…`. The site then asks for the buyer
+email and retrieves the key.)
+
+**Webhook URL** — after the Phase-2 project exists, paste this in the
+Paystack dashboard (Settings → Webhooks):
+`https://<NEW_PROJECT_REF>.supabase.co/functions/v1/paystack-webhook`
+Do NOT reuse another product's webhook (e.g. a Pragma webhook) for this shop.
+
+### Phase 1 (today, zero secrets anywhere)
+1. Paystack dashboard → Payment Pages → New Page → One-time payment,
+   KES 499, product "Comrade Funding Pack".
+2. Copy the public link (`https://paystack.com/pay/<slug>` — safe to share).
+3. Set `CONFIG.checkoutUrl` to it in `src/lib/logic.js`, commit, push.
+4. When a sale lands, Paystack shows the buyer email/reference in the
+   dashboard. Mint their key with `npm run make-key -- <reference+email>`,
+   send it on WhatsApp/email. (Store the link + runbook, never the secret key, in chat/code.)
+
+### Phase 2 (automation, owner-run steps)
+The MCP/CLI on the build machine cannot create projects, deploy functions,
+or set secrets (no Supabase access token there) — the project owner does
+these in the dashboard/terminal; the secret key is never pasted into chat,
+code, or this repo.
+1. Rotate the Paystack secret key in the dashboard if it was ever shared
+   anywhere (treat shared keys as compromised).
+2. Create a NEW isolated Supabase project (e.g. `helb-tefa-checker`,
+   region `af-south-1` or `eu-west-1`).
+3. Apply `supabase/migrations/20261211_license_orders.sql` (SQL Editor or `supabase db push`).
+4. Deploy functions (CLI with your token, or paste each file in the
+   dashboard Edge Functions UI): `paystack-init`, `paystack-webhook`,
+   `paystack-retrieve` (all `verify_jwt = false`, see `supabase/config.toml`).
+5. Set the secret in Project Settings → Edge Functions → Secrets:
+   `PAYSTACK_SECRET_KEY` = your **rotated** key. (CLI equivalent:
+   `supabase secrets set PAYSTACK_SECRET_KEY=…` run by you locally.)
+   Leave Paystack's IP whitelist off for Edge Functions (egress IPs are shared).
+6. Paste the webhook URL above into Paystack → Settings → Webhooks.
+7. Set `CONFIG.paystackInitUrl` / `CONFIG.paystackRetrieveUrl` in
+   `src/lib/logic.js` to the deployed function URLs, commit, push.
+   The paid Offer then appears in the page schema automatically.

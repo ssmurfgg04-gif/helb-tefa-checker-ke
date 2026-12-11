@@ -217,17 +217,7 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
   });
 
   /* ---- Buy / unlock ---- */
-  function openBuy() {
-    if (L.CONFIG.checkoutUrl) {
-      window.open(L.CONFIG.checkoutUrl, "_blank", "noopener");
-      return;
-    }
-    var num = String(L.CONFIG.whatsappNumber || "").replace(/\D/g, "");
-    if (num.length >= 10) {
-      var msg = "Hi! I want the Comrade Funding Pack (" + L.formatKes(L.CONFIG.priceKes) + "). Please send the M-Pesa payment prompt and my license key.";
-      window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
-      return;
-    }
+  function showBuyDialog() {
     var dlg = $("buy-dialog");
     if (typeof dlg.showModal === "function") {
       try { dlg.showModal(); }
@@ -236,6 +226,101 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
       toast("Payments opening soon — see the Funding Pack section.");
       scrollToEl($("pack"));
     }
+  }
+
+  function openBuy() {
+    if (L.CONFIG.checkoutUrl) {
+      window.open(L.CONFIG.checkoutUrl, "_blank", "noopener");
+      return;
+    }
+    if (L.CONFIG.paystackInitUrl) {
+      $("buy-email-row").hidden = false;
+      $("buy-dialog-body").textContent =
+        "Pay " + L.formatKes(L.CONFIG.priceKes) + " securely with Paystack (M-Pesa/card). Your license key is issued instantly after payment — keep the email you pay with.";
+      showBuyDialog();
+      return;
+    }
+    var num = String(L.CONFIG.whatsappNumber || "").replace(/\D/g, "");
+    if (num.length >= 10) {
+      var msg = "Hi! I want the Comrade Funding Pack (" + L.formatKes(L.CONFIG.priceKes) + "). Please send the M-Pesa payment prompt and my license key.";
+      window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+      return;
+    }
+    showBuyDialog();
+  }
+
+  var payBtn = $("buy-pay-btn");
+  if (payBtn) {
+    payBtn.addEventListener("click", function () {
+      var email = $("buy-email").value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast("Enter a valid email for your license key."); $("buy-email").focus(); return; }
+      payBtn.disabled = true;
+      payBtn.textContent = "Opening Paystack…";
+      fetch(L.CONFIG.paystackInitUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email })
+      })
+        .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+        .then(function (res) {
+          if (res.ok && res.data && res.data.authorization_url) {
+            window.location.href = res.data.authorization_url;
+          } else {
+            throw new Error("init failed");
+          }
+        })
+        .catch(function () {
+          payBtn.disabled = false;
+          payBtn.textContent = "Pay with Paystack";
+          toast("Could not open payment. Check your connection and try again.");
+        });
+    });
+  }
+
+  // Paystack return: ?payment=return&reference=SVK-... (Paystack appends reference)
+  var returnParams = new URLSearchParams(window.location.search);
+  var returnRef = returnParams.get("reference") || "";
+  if (returnParams.get("payment") === "return" && L.CONFIG.paystackRetrieveUrl) {
+    var rw = $("retrieve-wrap");
+    if (rw) {
+      rw.hidden = false;
+      rw.setAttribute("data-reference", returnRef || returnParams.get("trxref") || "");
+      toast("Payment return detected — enter your checkout email to retrieve your key.");
+    }
+  }
+  var retrieveBtn = $("retrieve-btn");
+  if (retrieveBtn) {
+    retrieveBtn.addEventListener("click", function () {
+      var rwNow = $("retrieve-wrap");
+      var ref = (rwNow && rwNow.getAttribute("data-reference")) || returnRef;
+      var email = $("retrieve-email").value.trim();
+      var msg = $("retrieve-msg");
+      if (!ref || !email) { msg.textContent = "Enter your email (and open this page from the payment return link)."; msg.className = "unlock-msg bad"; return; }
+      retrieveBtn.disabled = true;
+      fetch(L.CONFIG.paystackRetrieveUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reference: ref, email: email })
+      })
+        .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+        .then(function (res) {
+          retrieveBtn.disabled = false;
+          if (res.ok && res.data && res.data.license_key) {
+            $("license-input").value = res.data.license_key;
+            msg.textContent = "Your key: " + res.data.license_key;
+            msg.className = "unlock-msg ok";
+            if (L.validateLicenseKey(res.data.license_key)) setUnlocked(true);
+          } else {
+            msg.textContent = (res.data && res.data.error) || "No paid order found for that reference and email.";
+            msg.className = "unlock-msg bad";
+          }
+        })
+        .catch(function () {
+          retrieveBtn.disabled = false;
+          msg.textContent = "Could not reach the license server. Try again.";
+          msg.className = "unlock-msg bad";
+        });
+    });
   }
   $("buy-btn").addEventListener("click", openBuy);
   $("veil-buy-link").addEventListener("click", function (ev) { ev.preventDefault(); openBuy(); });

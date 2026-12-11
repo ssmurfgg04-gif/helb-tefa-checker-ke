@@ -82,6 +82,11 @@ const faqSchema = {
   <dialog id="buy-dialog" aria-labelledby="buy-dialog-title">
     <h3 id="buy-dialog-title" style="margin-top:0;color:var(--navy)">Get the Comrade Funding Pack — <span data-price>{formatKes(CONFIG.priceKes)}</span></h3>
     <p id="buy-dialog-body">Online payments are opening soon — when they open, this button will take you straight to payment. If a campus rep already sold you the pack, enter your key in the unlock form and keep your M-Pesa message as your receipt for key reissue.</p>
+    <div id="buy-email-row" hidden>
+      <label for="buy-email">Email for your license key</label>
+      <input type="email" id="buy-email" autocomplete="email" placeholder="you@example.com">
+      <button class="btn" type="button" id="buy-pay-btn">Pay with Paystack</button>
+    </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
       <button class="btn secondary" type="button" id="buy-dialog-close" style="margin-top:0">Close</button>
     </div>

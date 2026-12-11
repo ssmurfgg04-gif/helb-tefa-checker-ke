@@ -1,0 +1,18 @@
+# Supabase project config for the Helb Paystack automation (Phase 2).
+# Create the project in the Supabase dashboard (or with the CLI), then:
+#   supabase link --project-ref <NEW_REF>
+#   supabase db push            (applies migrations/license_orders, or paste
+#                                migrations/20261211_license_orders.sql in the SQL editor)
+#   supabase functions deploy paystack-init paystack-webhook paystack-retrieve
+#   supabase secrets set PAYSTACK_SECRET_KEY=<ROTATED_KEY>   # your terminal only, never commit/chat
+# SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are injected automatically.
+project_id = "helb-tefa-checker"
+
+[functions.paystack-init]
+verify_jwt = false
+
+[functions.paystack-webhook]
+verify_jwt = false
+
+[functions.paystack-retrieve]
+verify_jwt = false

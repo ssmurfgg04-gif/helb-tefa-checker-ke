@@ -28,6 +28,13 @@ const price = formatKes(CONFIG.priceKes);
       <button class="btn secondary small" type="submit">Unlock pack</button>
       <span id="unlock-msg" class="unlock-msg" role="status"></span>
     </form>
+    <div id="retrieve-wrap" hidden style="margin-top:16px">
+      <p style="margin:0 0 6px"><strong>Payment detected.</strong> Enter the email you paid with to retrieve your license key:</p>
+      <label for="retrieve-email">Buyer email</label>
+      <input type="email" id="retrieve-email" autocomplete="email" placeholder="you@example.com">
+      <button class="btn secondary small" id="retrieve-btn" type="button">Retrieve my key</button>
+      <span id="retrieve-msg" class="unlock-msg" role="status"></span>
+    </div>
   </div>
 
   <div id="pack-locked" class="locked" aria-live="polite">
