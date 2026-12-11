@@ -57,6 +57,8 @@ Deno.serve(async (req) => {
 
   const data = await res.json().catch(() => ({}));
   if (!data?.status || !data?.data?.authorization_url) {
+    // Log Paystack's rejection reason for debugging (never log the secret key).
+    console.error("paystack init failed", res.status, JSON.stringify(data).slice(0, 500));
     return json({ error: "Paystack init failed" }, 502);
   }
   return json({ authorization_url: data.data.authorization_url, reference });

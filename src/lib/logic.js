@@ -37,8 +37,8 @@
     // Set these to the deployed function URLs once the owner has created the
     // project and set PAYSTACK_SECRET_KEY via `supabase secrets set`
     // (never commit the secret itself anywhere).
-    paystackInitUrl: "",
-    paystackRetrieveUrl: "",
+    paystackInitUrl: "https://zjhdgumfeakcfodqcqzx.supabase.co/functions/v1/paystack-init",
+    paystackRetrieveUrl: "https://zjhdgumfeakcfodqcqzx.supabase.co/functions/v1/paystack-retrieve",
     priceKes: 499,
     packName: "Comrade Funding Pack",
     canonicalUrl: "https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/"
