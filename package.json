@@ -1,0 +1,10 @@
+{
+  "name": "helb-tefa-checker-ke",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HELB batch checker, TEFA transition explainer and scam shield for Kenyan students. Browser-only, no backend.",
+  "scripts": {
+    "test": "node --test tests/",
+    "make-key": "node scripts/make-key.js"
+  }
+}
