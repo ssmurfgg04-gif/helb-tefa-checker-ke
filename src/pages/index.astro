@@ -21,6 +21,8 @@ const webAppSchema = {
   applicationCategory: "FinanceApplication",
   operatingSystem: "Web",
   isAccessibleForFree: true,
+  inLanguage: "en-KE",
+  dateModified: FUNDING_FACTS.lastVerified,
   description:
     "Free HELB batch checker (list as at 4 Dec 2026), TEFA transition explainer and SMS scam shield for Kenyan students. Independent tool: not HELB. Free tools run entirely in the browser; optional pack payments via Paystack.",
   // Only advertise the paid offer in schema when a real purchase channel is
@@ -48,7 +50,7 @@ const faqSchema = {
 
 <BaseLayout
   title="HELB Batch Checker & TEFA Guide Kenya"
-  description="Free HELB batch checker (4 Dec 2026 list), TEFA guide, grace calculator and fake message checker for Kenyan students."
+  description="Free HELB batch checker for the 4 Dec 2026 disbursement list, TEFA guide with grace and deduction caps, plus a fake-message checker for Kenyan students."
   path="/"
   keywords={[
     "HELB batch checker Kenya",
@@ -60,11 +62,11 @@ const faqSchema = {
   ]}
   jsonLd={[webAppSchema, faqSchema]}
 >
-  <div class="hero">
+  <main class="hero" id="main">
     <div class="wrap hero-grid">
       <div>
         <p class="eyebrow" style="color:var(--brand-bright)">For comrades · Dec 2026 disbursement crisis</p>
-        <h1>HELB batch silent? <em>Check before you pay anyone.</em></h1>
+        <h1>HELB batch silent? <em>Check your batch before you pay anyone.</em></h1>
         <p class="lede">Free checker for the December 2026 disbursement delays: Check your batch number against the list published on 4 Dec 2026. See what the new TEFA law means for you. Spot fake messages that ask you to pay. The free tools run in your browser. Only buying the pack sends your email to Paystack and Supabase, to issue your key. This is an independent tool. It is not HELB, TEFA or KUCCPS.</p>
         <div class="hero-actions">
           <a class="btn" href="#checker">Check my batch</a>
@@ -88,9 +90,9 @@ const faqSchema = {
         </div>
       </div>
     </div>
-  </div>
+  </main>
 
-  <main class="wrap" id="main">
+  <div class="wrap">
     <section class="block" id="tools" aria-labelledby="tools-title" style="padding-top:26px">
       <p class="eyebrow">Free tools</p>
       <h2 id="tools-title">Free tools for comrades</h2>
@@ -113,7 +115,7 @@ const faqSchema = {
     <Deadlines />
     <FundingPack />
     <SourcesFaq />
-  </main>
+  </div>
 
   <dialog id="buy-dialog" aria-labelledby="buy-dialog-title">
     <h3 id="buy-dialog-title" style="margin-top:0;color:var(--navy)">Get the Comrade Funding Pack: <span data-price>{formatKes(CONFIG.priceKes)}</span></h3>

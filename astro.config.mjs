@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import { FUNDING_FACTS } from "./src/lib/logic.js";
 
 // GitHub Pages project site: https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/
 // Mirrors the Smart VAT Kenya pattern (site + trailingSlash always + sitemap),
@@ -15,7 +16,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !page.includes("404"),
-      serialize: (item) => ({ ...item, lastmod: new Date().toISOString() }),
+      serialize: (item) => ({ ...item, lastmod: `${FUNDING_FACTS.lastVerified}T00:00:00.000Z` }),
     }),
   ],
 });

@@ -1,7 +1,8 @@
 ---
-import { DOCUMENT_LISTS } from "../lib/logic.js";
+import { DOCUMENT_LISTS, checklistFor } from "../lib/logic.js";
 
 const situations = Object.entries(DOCUMENT_LISTS).map(([key, v]) => ({ key, title: v.title }));
+const firstItems = checklistFor("first_university").items;
 ---
 
 <section class="block" id="documents" aria-labelledby="doc-title">
@@ -14,7 +15,11 @@ const situations = Object.entries(DOCUMENT_LISTS).map(([key, v]) => ({ key, titl
     <select id="doc-situation">
       {situations.map((s, i) => <option value={s.key} selected={i === 0}>{s.title}</option>)}
     </select>
-    <ul id="doc-list" style="list-style:none;padding-left:0;margin-top:14px"></ul>
+    <ul id="doc-list" style="list-style:none;padding-left:0;margin-top:14px">
+      {firstItems.map((item) => (
+        <li><label><input type="checkbox" /> {item}</label></li>
+      ))}
+    </ul>
     <button class="btn secondary small" id="doc-print-btn" type="button">Print this checklist</button>
     <p class="as-at">Starter list only. It is not the official HELB list. The portal and your institution may ask for more. Your ticks stay on this device only.</p>
   </div>

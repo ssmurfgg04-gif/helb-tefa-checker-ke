@@ -15,7 +15,7 @@
     </form>
     <div class="result" id="scam-result">
       <span class="pill" id="scam-pill">Verdict</span>
-      <h3 id="scam-headline" class="result-title" role="status" aria-live="polite"></h3>
+      <p id="scam-headline" class="result-title" role="status" aria-live="polite"></p>
       <div id="scam-hits"></div>
         <div id="decode-wrap" hidden>
           <h4 style="margin:16px 0 4px">What this means</h4>
@@ -25,7 +25,7 @@
     </div>
   </div>
   <figure>
-    <img src={`${import.meta.env.BASE_URL}images/shield.webp`} alt="Illustration of a phone receiving a suspicious message next to a protective shield" width="1000" height="760" loading="lazy">
+    <img src={`${import.meta.env.BASE_URL}images/shield.webp`} alt="Illustration of a phone receiving a suspicious message next to a protective shield" width="1000" height="760" loading="lazy" decoding="async">
     <figcaption>If a message asks you to pay for your loan, it is fake. Take a screenshot. Then check the portal.</figcaption>
   </figure>
   </div>

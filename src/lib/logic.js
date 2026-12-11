@@ -198,7 +198,7 @@
       title: "New entrant (2026/27)",
       points: [
         "New funding for university and TVET now runs through TEFA. The law was signed on 9 Dec 2026. It replaces HELB, the Universities Fund and the TVET Funding Board.",
-        "Reports say KUCCPS will still place students into public universities and TVET colleges. Final rules are still pending.",
+        "Reports say KUCCPS will still place students into public universities and TVET colleges. Check the KUCCPS portal for placement dates and course codes. Final rules are still pending.",
         "Approval is not the same as payment. HELB owes students over KSh 86bn, and more than 380,000 students are still waiting (Kenya Times, 1 Dec). Keep your enrolment confirmation and loan reports safe."
       ]
     },
@@ -438,6 +438,10 @@ var FAQS = [
   {
     q: "How is my grace period end date worked out?",
     a: "Add the grace period to your completion month. That is 12 months in the old Bill, or 24 months in the signed summaries. We cannot be sure which one will apply until final rules are published. Plan with the earlier date. Confirm your exact completion month with your registrar."
+  },
+  {
+    q: "Does KUCCPS still place students under TEFA?",
+    a: "Reports say KUCCPS will still place students into public universities and TVET colleges under the new TEFA law signed on 9 Dec 2026. Final rules are not published yet. Check the KUCCPS portal for placement dates and course codes."
   },
   {
     q: "My batch is not in the 4 Dec list. Why is my money delayed?",
