@@ -26,16 +26,17 @@ const supportText = CONFIG.supportEmail
       <li>Share the key with your group.</li>
     </ul>
     <button class="btn" id="buy-btn" type="button">Get the pack: <span data-price>{price}</span></button>
-    <p class="support-note">After payment, your key appears here. Keep your payment reference and your email to get it again.</p>
-    <div id="retrieve-wrap" style="margin-top:16px">
-      <p style="margin:0 0 6px"><strong>Unlock your pack:</strong></p>
-      <label for="retrieve-reference">Payment reference</label>
-      <input type="text" id="retrieve-reference" autocomplete="off" placeholder="SVK-…">
-      <label for="retrieve-email">Email you paid with</label>
-      <input type="email" id="retrieve-email" autocomplete="email" placeholder="you@example.com">
-      <button class="btn secondary small" id="retrieve-btn" type="button">Unlock pack</button>
-      <span id="retrieve-msg" class="unlock-msg" role="status"></span>
-    </div>
+    <p class="support-note">After payment, your pack opens on this page by itself. Keep your payment reference in case you switch devices.</p>
+    <p id="auto-return-msg" class="unlock-msg" role="status"></p>
+    <details id="retrieve-details" style="margin-top:14px">
+      <summary style="cursor:pointer;font-weight:600;color:var(--navy)">Already paid on another device? Enter your payment reference</summary>
+      <div id="retrieve-wrap" style="margin-top:10px">
+        <label for="retrieve-reference">Payment reference</label>
+        <input type="text" id="retrieve-reference" autocomplete="off" placeholder="SVK-…">
+        <button class="btn secondary small" id="retrieve-btn" type="button">Unlock pack</button>
+        <span id="retrieve-msg" class="unlock-msg" role="status"></span>
+      </div>
+    </details>
   </div>
 
   <figure class="banner-figure">

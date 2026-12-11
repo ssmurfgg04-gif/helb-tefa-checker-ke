@@ -180,3 +180,11 @@ reference + email. Mint it with `npm run make-key -- <reference+email>`,
 insert that key into `license_orders` for the buyer reference and email
 (SQL editor), and the buyer retrieves it below with the same pair. There is
 no separate paste-a-key form on the site by design: one path only.
+
+Delivery note: the primary path is Paystack verification. On return from
+Paystack the site calls the `paystack-verify` Edge Function, which asks
+Paystack directly whether the reference was paid (success, KES 50, pack
+metadata), then issues the deterministic key and unlocks. The webhook
+remains a backup recorder, and `paystack-retrieve` remains for DB lookups
+by reference plus email. Manual recovery: mint from reference + email and
+upsert into `license_orders`, as above.

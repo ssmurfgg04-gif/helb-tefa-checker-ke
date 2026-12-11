@@ -39,6 +39,7 @@
     // (never commit the secret itself anywhere).
     paystackInitUrl: "https://zjhdgumfeakcfodqcqzx.supabase.co/functions/v1/paystack-init",
     paystackRetrieveUrl: "https://zjhdgumfeakcfodqcqzx.supabase.co/functions/v1/paystack-retrieve",
+    paystackVerifyUrl: "https://zjhdgumfeakcfodqcqzx.supabase.co/functions/v1/paystack-verify",
     // Optional public support email shown to buyers. Leave empty until set.
     supportEmail: "",
     priceKes: 50,

@@ -322,59 +322,70 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     });
   }
 
-  // Paystack return: ?payment=return&reference=SVK-... (Paystack appends reference).
-  // Retrieval form is always visible; return params just prefill the reference.
+  // Paystack return auto-unlock: reference alone retrieves the key.
+  // The collapsed form below is only a fallback for another device.
+  async function tryRetrieve(reference, email, msgEl, attempt) {
+    try {
+      var r = await fetch(L.CONFIG.paystackVerifyUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reference: reference })
+      });
+      var data = await r.json().catch(function () { return {}; });
+      if (r.ok && data.license_key) {
+        if (L.validateLicenseKey(data.license_key)) setUnlocked(true);
+        return data.license_key;
+      }
+      if (r.status === 404 && attempt < 4) {
+        msgEl.textContent = "Payment received. Confirming your order, try " + attempt + " of 4…";
+        msgEl.className = "unlock-msg";
+        await new Promise(function (res) { setTimeout(res, 5000); });
+        return tryRetrieve(reference, email, msgEl, attempt + 1);
+      }
+      msgEl.textContent = (data.error || "No paid order found for that reference.") + " Keep your Paystack receipt with the reference, then try again in a few minutes.";
+      msgEl.className = "unlock-msg bad";
+      return null;
+    } catch (e) {
+      if (attempt < 4) {
+        msgEl.textContent = "Network hiccup. Retrying… (" + attempt + " of 4)";
+        msgEl.className = "unlock-msg";
+        await new Promise(function (res) { setTimeout(res, 5000); });
+        return tryRetrieve(reference, email, msgEl, attempt + 1);
+      }
+      msgEl.textContent = "Could not reach the license server. Try again in a minute.";
+      msgEl.className = "unlock-msg bad";
+      return null;
+    }
+  }
+
   var returnParams = new URLSearchParams(window.location.search);
   var returnRef = returnParams.get("reference") || returnParams.get("trxref") || "";
   var refInput = $("retrieve-reference");
   if (refInput && returnRef) refInput.value = returnRef;
-  if (returnParams.get("payment") === "return") {
-    toast("Payment return detected: enter your checkout email to retrieve your key.");
+  if (returnParams.get("payment") === "return" && returnRef && L.CONFIG.paystackVerifyUrl) {
+    var autoMsg = $("auto-return-msg");
+    if (autoMsg) {
+      autoMsg.textContent = "Payment received. Opening your pack…";
+      autoMsg.className = "unlock-msg ok";
+      tryRetrieve(returnRef, "", autoMsg, 1).then(function (key) {
+        if (key) {
+          autoMsg.textContent = "Your pack is unlocked. Your key is " + key + ". Save it with your receipt.";
+          scrollToEl($("pack-unlocked"));
+        }
+      });
+    }
   }
   var retrieveBtn = $("retrieve-btn");
   if (retrieveBtn) {
     retrieveBtn.addEventListener("click", async function () {
       var ref = (($("retrieve-reference") || {}).value || "").trim();
-      var email = $("retrieve-email").value.trim().toLowerCase();
       var msg = $("retrieve-msg");
-      if (!ref || !email) { msg.textContent = "Enter your payment reference and buyer email."; msg.className = "unlock-msg bad"; return; }
+      if (!ref) { msg.textContent = "Enter your payment reference. It starts with SVK- and is on your Paystack receipt."; msg.className = "unlock-msg bad"; return; }
       retrieveBtn.disabled = true;
-      // Webhook race: Paystack may return the buyer before charge.success lands.
-      // Poll 4x, 5s apart, on 404/network errors before giving up.
-      for (var attempt = 1; attempt <= 4; attempt++) {
-        try {
-          var r = await fetch(L.CONFIG.paystackRetrieveUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ reference: ref, email: email })
-          });
-          var data = await r.json().catch(function () { return {}; });
-          if (r.ok && data.license_key) {
-            msg.textContent = "Your key: " + data.license_key;
-            msg.className = "unlock-msg ok";
-            if (L.validateLicenseKey(data.license_key)) setUnlocked(true);
-            break;
-          }
-          if (r.status === 404 && attempt < 4) {
-            msg.textContent = "Payment processing: waiting for Paystack confirmation… retry " + attempt + "/4";
-            msg.className = "unlock-msg";
-            await new Promise(function (res) { setTimeout(res, 5000); });
-            continue;
-          }
-          msg.textContent = (data.error || "No paid order found for that reference and email.") + " Payment confirmation can lag a few minutes: try again shortly with the same reference and email.";
-          msg.className = "unlock-msg bad";
-          break;
-        } catch (e) {
-          if (attempt < 4) {
-            msg.textContent = "Network hiccup: retrying… (" + attempt + "/4)";
-            msg.className = "unlock-msg";
-            await new Promise(function (res) { setTimeout(res, 5000); });
-            continue;
-          }
-          msg.textContent = "Could not reach the license server. Try again in a minute.";
-          msg.className = "unlock-msg bad";
-          break;
-        }
+      var key = await tryRetrieve(ref, "", msg, 1);
+      if (key) {
+        msg.textContent = "Your key: " + key;
+        msg.className = "unlock-msg ok";
       }
       retrieveBtn.disabled = false;
     });
