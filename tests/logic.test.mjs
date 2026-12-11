@@ -201,3 +201,16 @@ test("googleCalendarUrl: all-day template link, exclusive end, encoding, bad dat
   assert.equal(L.googleCalendarUrl(null), "");
 });
 
+
+test("decodeMessage: inactive, first-time, household and repayment entries", () => {
+  assert.ok(L.decodeMessage("You are no longer actively enrolled").some((h) => h.id === "inactive-status"));
+  assert.ok(L.decodeMessage("Do I apply again for semester 2?").some((h) => h.id === "first-time-vs-continuing"));
+  assert.ok(L.decodeMessage("Mbona dashboard inaonyesha household fee?").some((h) => h.id === "household-amount"));
+  assert.ok(L.decodeMessage("HELB started deducting before I finished campus, will I be on CRB?").some((h) => h.id === "repayment-and-crb"));
+});
+
+test("checklists: exam clearance list exists", () => {
+  const list = L.checklistFor("exam_lock");
+  assert.ok(list && list.items.length >= 4);
+  assert.match(list.items.join(" "), /nominal roll/i);
+});

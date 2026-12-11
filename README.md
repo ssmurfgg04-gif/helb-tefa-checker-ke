@@ -133,3 +133,19 @@ code, or this repo.
 7. Set `CONFIG.paystackInitUrl` / `CONFIG.paystackRetrieveUrl` in
    `src/lib/logic.js` to the deployed function URLs, commit, push.
    The paid Offer then appears in the page schema automatically.
+
+## Where students are (researched Dec 2026)
+
+- Facebook groups are the main arena. The largest HELB groups show member counts
+  in the hundreds of thousands in public snippets. Plain text batch lists
+  spread fastest there. Long guides also get reposted. Ask an admin before
+  posting. Never write "DM me" or ask for payment. That looks like the fake
+  helper scams students already distrust.
+- WhatsApp works on forwardable text. A short list with the date, the source
+  and a "HELB is free" line is the unit that travels. The site has a copy
+  button for this.
+- Reddit r/Kenya and r/nairobi are where students talk honestly about debt,
+  penalties and CRB. Peer answers work there. Promo links do not.
+- Telegram channels are small broadcast lists. Short forwardable posts fit.
+- Everywhere: put the date and the source on the list. Say HELB is free.
+  Trust comes from that, not from adverts.

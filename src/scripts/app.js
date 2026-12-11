@@ -121,6 +121,31 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
     return y + lines.length * lineHeight;
   }
 
+  var copyBatchBtn = $("batch-copy-btn");
+  if (copyBatchBtn) {
+    copyBatchBtn.addEventListener("click", function () {
+      var text =
+        "Good news comrades. Batches listed as sent out by 4 Dec 2026: 7215, 7259, 7286, 7288, 7290, 7291, 7292, 7293, 7294.\n" +
+        "Reports disagree on 7286 and 7289. Check both on the portal.\n" +
+        "Listed does not always mean the money has arrived. Check the portal or dial *642#.\n" +
+        "HELB is free. Never pay anyone for your loan.\n" +
+        "Source: HELB reports, 7 Dec 2026. Checker: " + L.CONFIG.canonicalUrl;
+      function done(ok) { toast(ok ? "Batch list copied. Paste it in your group." : "Copy failed. Long press the checker result text to copy."); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        ta.remove();
+        done(ok);
+      }
+    });
+  }
+
   $("share-card-btn").addEventListener("click", function () {
     if (!lastBatchResult || !lastBatchResult.headline) { toast("Check a batch first, then download your card."); return; }
     var c = document.createElement("canvas");
