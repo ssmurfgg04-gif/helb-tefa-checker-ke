@@ -1,0 +1,42 @@
+---
+import { DELAY_REASONS } from "../lib/logic.js";
+
+const namedReasons = DELAY_REASONS.filter((r) => r.group === "named");
+const otherReasons = DELAY_REASONS.filter((r) => r.group === "other");
+---
+
+<section class="block" id="checker" aria-labelledby="checker-title">
+  <h2 id="checker-title">1 · Check your batch</h2>
+  <p class="section-sub">Enter the 4-digit batch number from your HELB portal loan report. We compare it with the nine batches reported processed/disbursed as at <strong>4&nbsp;Dec&nbsp;2026</strong> (7286/7289 disputed in reports, so this checker looks up both). Released ≠ received: always confirm on the portal or by dialling *642#.</p>
+
+  <div class="card">
+    <form id="batch-form" novalidate>
+      <label for="batch-input">Batch number</label>
+      <input type="text" id="batch-input" inputmode="numeric" autocomplete="off" placeholder="e.g. 7291" required>
+      <label for="institution-input">Your institution (optional, for your share card)</label>
+      <input type="text" id="institution-input" autocomplete="organization" placeholder="e.g. Chuka University">
+      <button class="btn" type="submit">Check my batch</button>
+    </form>
+
+    <div class="result" id="batch-result">
+      <span class="pill" id="batch-pill">Result</span>
+      <h3 id="batch-headline" class="result-title" role="status" aria-live="polite"></h3>
+      <p id="batch-body"></p>
+      <p id="batch-note" class="as-at"></p>
+      <h4 style="margin:16px 0 4px">Two causes HELB named on 10 Dec 2026</h4>
+      <ul id="batch-reasons-named">
+        {namedReasons.map((r) => (
+          <li><strong>{r.title} — </strong>{r.body}</li>
+        ))}
+      </ul>
+      <h4 style="margin:14px 0 4px">Also check (student reports)</h4>
+      <ul id="batch-reasons-other">
+        {otherReasons.map((r) => (
+          <li><strong>{r.title} — </strong>{r.body}</li>
+        ))}
+      </ul>
+      <button class="btn secondary small" id="share-card-btn" type="button" hidden>Download share card (PNG)</button>
+      <a class="btn secondary small" id="wa-share-btn" href="#" target="_blank" rel="noopener" hidden>Share on WhatsApp</a>
+    </div>
+  </div>
+</section>

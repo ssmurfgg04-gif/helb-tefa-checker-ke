@@ -9,11 +9,12 @@ Everything runs locally in the browser. No accounts, no uploads, no analytics.
 
 ## What it does
 
-1. **Batch checker (free)** — enter your HELB batch number and compare it with
-   the nine batches reported processed/disbursed as at 4 Dec 2026
-   (7215, 7259, 7286, 7288, 7290–7294). The 7286/7289 reporting dispute is
-   flagged, not hidden. Includes the two delay causes HELB named on
-   10 Dec 2026 (expired funding periods, unconfirmed enrolment) and a
+1. **Batch checker (free)** — enter your 4-digit HELB batch number and compare
+   it with the nine batches claimed in reports as processed/disbursed as at
+   4 Dec 2026 (7215, 7259, 7286, 7288, 7290–7294; the checker looks up both
+   disputed 7286 and 7289). The dispute is flagged, not hidden. Includes the
+   two delay causes HELB named on 10 Dec 2026 (expired funding periods,
+   unconfirmed enrolment), a separate student-reported check, and a
    downloadable PNG share card for comrades' WhatsApp groups.
 2. **TEFA guide (free)** — what the 9 Dec 2026 TEFA signing changes for
    continuing students, new entrants, graduates in repayment, and TVET —
@@ -28,24 +29,46 @@ Everything runs locally in the browser. No accounts, no uploads, no analytics.
 
 ## Monetisation setup (5 minutes, owner)
 
-1. Create the product on Lemon Squeezy (or Paystack) at KSh 499.
-2. Paste the checkout URL into `CONFIG.checkoutUrl` in `logic.js`.
-   Until then the Buy button opens a waitlist dialog instead of a dead link.
-3. Mint per-buyer keys with `npm run make-key -- <seed>` and deliver them
-   with the purchase (Lemon Squeezy can also auto-deliver a message
-   containing the key). Keys use a checksum in `logic.js`, so no server or
-   database is needed. This is soft client-side gating — fine for an
-   honour-system KSh 499 pack, not DRM.
+Set ONE channel in `CONFIG` in `logic.js` — until then the Buy button
+honestly says payments are opening soon (no fake waitlist collection):
+
+1. **WhatsApp/M-Pesa (simplest for KE):** set `whatsappNumber` (digits only,
+   international format). Buyers land on `wa.me` with a prefilled message;
+   you arrange M-Pesa payment and deliver the key.
+2. **Checkout link:** create the product on Lemon Squeezy/Paystack at
+   KSh 499 and set `checkoutUrl`.
+3. Mint per-buyer keys with `npm run make-key -- <seed>` (Node only — the
+   browser bundle never imports the minting function; verify with
+   `grep -r mintLicenseKey dist/_astro/` after a build). Keys use a checksum
+   in `src/lib/logic.js`, so no server is needed.
+   **This is honour-system gating, not DRM** — it is disclosed on the
+   paywall, and keys are shareable by design (campus group pass).
 
 ## Development
 
+Astro static site (modelled on the Smart VAT Kenya repo patterns:
+`BaseLayout` with canonical/JSON-LD props, thin tool page, single-source
+facts lib, sitemap + robots). Deliberate deviations: no React/Tailwind —
+the interactive logic is vanilla JS from a pure core shared with the Node
+tests, so the page ships almost no JS and works on cheap data connections.
+
 ```bash
-npm test            # node:test unit tests for logic.js (no dependencies)
+npm install
+npm test            # node:test unit tests for src/lib/logic.js
+npm run dev         # astro dev server
+npm run build       # -> dist/ (deployed by GitHub Actions, see workflows/pages.yml)
 npm run make-key -- amina-2026
-python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-`logic.js` is pure JS shared by the browser app and the Node tests.
+Layout:
+- `src/lib/logic.js` — pure ESM core: batch data, scam rules, TEFA branches,
+  letter generator, license validation, single-source facts + FAQ + sources.
+- `src/layouts/BaseLayout.astro` — SEO head (canonical, OG/Twitter, JSON-LD),
+  header/footer.
+- `src/components/` — BatchChecker, TefaGuide, ScamShield, FundingPack,
+  SourcesFaq (server-rendered content for SEO; JS only enhances).
+- `src/scripts/app.js` — client wiring (imports named logic functions only).
+- `public/` — og.png, favicon.svg, robots.txt, llms.txt.
 
 ## Evidence base (checked 11 Dec 2026)
 

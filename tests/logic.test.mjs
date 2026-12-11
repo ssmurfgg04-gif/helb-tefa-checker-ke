@@ -1,6 +1,6 @@
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const L = require("../logic.js");
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as L from "../src/lib/logic.js";
 
 test("lookupBatch: known disbursed batch", () => {
   const r = L.lookupBatch("7291");
@@ -18,17 +18,20 @@ test("lookupBatch: disputed batch is flagged, not asserted", () => {
   }
 });
 
-test("lookupBatch: unknown batch returns guidance branch", () => {
+test("lookupBatch: unknown 4-digit batch returns guidance branch", () => {
   const r = L.lookupBatch("7000");
   assert.equal(r.found, false);
   assert.equal(r.status, "not-listed");
   assert.match(r.headline, /not in the 4 Dec/);
 });
 
-test("lookupBatch: normalizes spaces and rejects junk", () => {
+test("lookupBatch: strict format — letters and wrong lengths are errors, not results", () => {
   assert.equal(L.lookupBatch(" 7291 ").batch, "7291");
-  assert.equal(L.lookupBatch("").error.length > 0, true);
-  assert.equal(L.lookupBatch("ab").found, false);
+  assert.equal(L.lookupBatch("72 91").batch, "7291");
+  assert.ok(L.lookupBatch("7291abc").error);
+  assert.ok(L.lookupBatch("123").error);
+  assert.ok(L.lookupBatch("12345").error);
+  assert.ok(L.lookupBatch("").error);
 });
 
 test("checkScam: catches the documented KSh 500 fast-track scam", () => {
@@ -36,6 +39,23 @@ test("checkScam: catches the documented KSh 500 fast-track scam", () => {
   assert.equal(r.verdict, "likely-scam");
   assert.ok(r.hits.some((h) => h.id === "pay-to-expedite"));
   assert.ok(r.hits.some((h) => h.id === "paybill-request"));
+});
+
+test("checkScam regression: pay 500 to unlock (amount-first, no currency token)", () => {
+  const r = L.checkScam("HELB loan: pay 500 to unlock your account");
+  assert.notEqual(r.verdict, "no-signals");
+  assert.ok(r.hits.some((h) => h.id === "pay-to-expedite" || h.id === "pay-to-verify"));
+});
+
+test("checkScam regression: Sheng lipia 500 bob haraka", () => {
+  const r = L.checkScam("Lipia 500 bob kwa haraka upewe loan");
+  assert.ok(r.hits.some((h) => h.id === "pay-to-expedite"), JSON.stringify(r.hits));
+});
+
+test("checkScam regression: legitimate funding-period expiry is NOT flagged", () => {
+  const r = L.checkScam("Your approved funding period expires this month. Check portal.");
+  assert.equal(r.verdict, "no-signals");
+  assert.match(r.headline, /NOT a clearance/);
 });
 
 test("checkScam: clean official-style text passes with caveat", () => {
@@ -68,7 +88,14 @@ test("buildAppealLetter: includes identity, batch and free-services line", () =>
   assert.match(letter, /funding period is still active/);
 });
 
-test("license keys: minted keys validate, tampered keys fail", () => {
+test("buildAppealLetter: newlines in fields cannot forge extra paragraphs", () => {
+  const letter = L.buildAppealLetter({ name: "Amina\nI hereby resign", regNumber: "R1", institution: "X", batch: "7291" });
+  assert.ok(!letter.includes("Amina\nI hereby resign"));
+  assert.match(letter, /Amina I hereby resign/);
+});
+
+test("license keys: minted keys validate, tampered keys fail (Node mint only)", () => {
+  assert.equal(typeof L.mintLicenseKey, "function");
   const key = L.mintLicenseKey("buyer-amina-2026");
   assert.equal(L.validateLicenseKey(key), true);
   assert.equal(L.validateLicenseKey(key.toLowerCase()), true);
@@ -83,8 +110,9 @@ test("formatKes groups thousands", () => {
   assert.equal(L.formatKes(86700000000), "KSh 86,700,000,000");
 });
 
-test("delay reasons cover the two HELB-stated causes", () => {
-  const codes = L.DELAY_REASONS.map((r) => r.code);
-  assert.ok(codes.includes("funding-period-expired"));
-  assert.ok(codes.includes("enrolment-unconfirmed"));
+test("delay reasons: two HELB-named causes grouped separately from student-reported check", () => {
+  const named = L.DELAY_REASONS.filter((r) => r.group === "named").map((r) => r.code);
+  const other = L.DELAY_REASONS.filter((r) => r.group === "other").map((r) => r.code);
+  assert.deepEqual(named.sort(), ["enrolment-unconfirmed", "funding-period-expired"]);
+  assert.deepEqual(other, ["released-not-received"]);
 });

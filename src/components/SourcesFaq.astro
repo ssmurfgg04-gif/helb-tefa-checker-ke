@@ -1,0 +1,31 @@
+---
+import { SOURCES, FAQS } from "../lib/logic.js";
+---
+
+<section class="block" aria-labelledby="faq-title">
+  <h2 id="faq-title">Frequently asked questions</h2>
+  <div class="card">
+    {FAQS.map((f) => (
+      <details style="margin-bottom:12px">
+        <summary style="font-weight:700;color:var(--navy);cursor:pointer">{f.q}</summary>
+        <p style="margin:8px 0 0;color:var(--ink)">{f.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<section class="block" aria-labelledby="sources-title">
+  <h2 id="sources-title">Sources &amp; honesty notes</h2>
+  <div class="card">
+    <ul class="sources">
+      {SOURCES.map((s) => (
+        <li>
+          <a href={s.url} target="_blank" rel="noopener">{s.publisher} ({s.date})</a>
+          {" — "}{s.note}
+        </li>
+      ))}
+    </ul>
+    <p><strong>Not official.</strong> Independent student-help tool, not affiliated with HELB, TEFA, KUCCPS or any university. Batch lists come from secondary reports as at 4&nbsp;Dec&nbsp;2026, go stale fast, and must be verified on the official HELB portal or *642# and with your institution's finance office.</p>
+    <p><strong>Privacy.</strong> Nothing you type in the checker, scam shield or letter generator is sent anywhere — it is processed only in your browser. Checklist progress and unlock state are stored only on this device (localStorage). This site is hosted on GitHub Pages, which sees normal web request logs (IP/browser) like any website.</p>
+  </div>
+</section>

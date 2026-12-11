@@ -1,0 +1,92 @@
+---
+import "../styles/global.css";
+import { CONFIG, formatKes } from "../lib/logic.js";
+
+// SEO layout modelled on Smart VAT Kenya's BaseLayout:
+// canonical + trailing-slash normalisation, title-length-aware brand suffix,
+// OpenGraph/Twitter, and JSON-LD injection via props.
+const SITE_URL = "https://ssmurfgg04-gif.github.io";
+const BASE = "/helb-tefa-checker-ke";
+const SITE_NAME = "Comrade Funding Checker KE";
+const DEFAULT_OG = "/og.png";
+
+const {
+  title = "HELB Batch Checker & TEFA Guide Kenya",
+  description = "Free HELB batch checker (as at 4 Dec 2026), TEFA transition explainer and scam shield for Kenyan students. Independent tool — not HELB. Runs entirely in your browser.",
+  path = "/",
+  image = DEFAULT_OG,
+  keywords,
+  jsonLd,
+} = Astro.props;
+
+const canonicalClean = path.endsWith("/") ? path : path + "/";
+// Google truncates titles around 60 characters: only append the brand
+// suffix when the combined title stays under that limit (SmartVAT pattern).
+const pageTitle =
+  title.length + SITE_NAME.length + 3 <= 60 ? `${title} | ${SITE_NAME}` : title;
+const pageUrl = `${SITE_URL}${BASE}${canonicalClean}`;
+const imageUrl = image.startsWith("http") ? image : `${SITE_URL}${BASE}${image}`;
+const baseUrl = import.meta.env.BASE_URL;
+---
+
+<!DOCTYPE html>
+<html lang="en-KE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{pageTitle}</title>
+  <meta name="description" content={description}>
+  {keywords && keywords.length > 0 && <meta name="keywords" content={keywords.join(", ")}>}
+  <link rel="canonical" href={pageUrl}>
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="theme-color" content="#0a2540">
+
+  <meta property="og:title" content={pageTitle}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={pageUrl}>
+  <meta property="og:site_name" content={SITE_NAME}>
+  <meta property="og:locale" content="en_KE">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content={imageUrl}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="HELB batch checker — check before you pay anyone. Independent tool, not HELB.">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={pageTitle}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={imageUrl}>
+
+  <link rel="icon" href={`${baseUrl}favicon.svg`} type="image/svg+xml">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href={`${baseUrl}sitemap-index.xml`}>
+  {jsonLd && (Array.isArray(jsonLd) ? jsonLd : [jsonLd]).map((schema) => (
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  ))}
+  <slot name="head" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <div class="brand">
+        Comrade Funding Checker <span>KE</span><br>
+        <small style="font-weight:500;font-size:11px;color:#9fb8cc">Independent student tool — not affiliated with HELB</small>
+      </div>
+      <nav class="main" aria-label="Sections">
+        <a href="#checker">Batch checker</a>
+        <a href="#tefa">TEFA guide</a>
+        <a href="#scam-shield">Scam shield</a>
+        <a href="#pack" class="cta">Funding Pack · <span data-price>{formatKes(CONFIG.priceKes)}</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <slot />
+
+  <footer>
+    <div class="wrap">
+      <p><b>Comrade Funding Checker KE</b> · Independent tool — not HELB · Free batch checker, TEFA guide &amp; scam shield · Funding Pack <span data-price>KSh 499</span> one-time (honour-system key).</p>
+      <p>Remember: HELB services are entirely free. Anyone asking you to pay to “fast-track” your loan is scamming you.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,34 @@
+User-agent: *
+Allow: /
+
+# AI/answer-engine crawlers — explicitly welcome (SmartVAT pattern):
+# retrieval + live-search agents that cite sources are the point of this site.
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+Sitemap: https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/sitemap-index.xml

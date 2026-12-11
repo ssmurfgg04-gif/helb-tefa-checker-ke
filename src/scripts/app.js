@@ -1,13 +1,18 @@
 /* UI wiring for the HELB Batch + TEFA Transition Checker.
  * All processing is local; nothing is sent to a server.
  */
-(function () {
-  "use strict";
-  var L = window.HelbLogic;
-  if (!L) return;
+// Client wiring. NOTE: mintLicenseKey is deliberately NOT imported here,
+// so it is tree-shaken out of the browser bundle (Node scripts only).
+import {
+  CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter,
+  formatKes, validateLicenseKey
+} from "../lib/logic.js";
+
+const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, formatKes, validateLicenseKey };
 
   var $ = function (id) { return document.getElementById(id); };
   var toastTimer = null;
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function toast(msg) {
     var t = $("toast");
@@ -15,6 +20,11 @@
     t.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+  }
+
+  function scrollToEl(el) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
   }
 
   function storeGet(key, fallback) {
@@ -27,21 +37,28 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
   }
 
+  // Render every price from CONFIG so there is a single source of truth.
+  document.querySelectorAll("[data-price]").forEach(function (el) {
+    el.textContent = L.formatKes(L.CONFIG.priceKes);
+  });
+
   var lastBatchResult = null;
   var lastInstitution = "";
 
   /* ---- Batch checker ---- */
-  function renderReasons() {
-    var ul = $("batch-reasons");
-    ul.innerHTML = "";
-    L.DELAY_REASONS.forEach(function (r) {
-      var li = document.createElement("li");
-      var b = document.createElement("strong");
-      b.textContent = r.title + " — ";
-      li.appendChild(b);
-      li.appendChild(document.createTextNode(r.body));
-      ul.appendChild(li);
-    });
+
+  function setWaShareVisible(show, result) {
+    var btn = $("wa-share-btn");
+    var cardBtn = $("share-card-btn");
+    btn.hidden = !show;
+    cardBtn.hidden = !show;
+    if (!show || !result) return;
+    var text =
+      "HELB batch " + result.batch + ": " + result.headline +
+      (result.asAt ? " (list as at " + result.asAt + ")" : "") +
+      ". HELB services are FREE — never pay KSh 500 to fast-track. Verify: portal / *642#. Independent tool, not HELB: " +
+      L.CONFIG.canonicalUrl;
+    btn.href = "https://wa.me/?text=" + encodeURIComponent(text);
   }
 
   $("batch-form").addEventListener("submit", function (ev) {
@@ -59,6 +76,7 @@
       $("batch-headline").textContent = r.error;
       $("batch-body").textContent = "Your batch number is on your HELB portal loan report. Screenshot it before you visit the finance office.";
       $("batch-note").textContent = "";
+      setWaShareVisible(false, null);
     } else if (r.found && r.status === "disbursed") {
       box.classList.add("ok");
       pill.textContent = "Listed as disbursed";
@@ -66,6 +84,7 @@
       $("batch-headline").textContent = r.headline;
       $("batch-body").textContent = "Listed as processed/disbursed does not always mean the money has landed. Confirm on your portal loan report or dial *642#, then check with your institution's finance office if the money still has not reflected after their normal clearing window.";
       $("batch-note").textContent = "Batch list as at " + r.asAt + " (secondary reports). Verify on the official portal — lists go stale.";
+      setWaShareVisible(true, r);
     } else if (r.found && r.status === "disputed") {
       box.classList.add("warn");
       pill.textContent = "Reports disagree";
@@ -73,6 +92,7 @@
       $("batch-headline").textContent = r.headline;
       $("batch-body").textContent = r.note;
       $("batch-note").textContent = "Batch list as at " + r.asAt + ". Do not queue at the bank on a disputed list — check the portal first.";
+      setWaShareVisible(true, r);
     } else {
       box.classList.add("warn");
       pill.textContent = "Not in the 4 Dec list";
@@ -80,9 +100,9 @@
       $("batch-headline").textContent = r.headline;
       $("batch-body").textContent = "That is common right now: HELB attributed delays on 10 Dec 2026 to expired approved funding periods and unconfirmed institutional enrolment. Work the reasons below, starting with enrolment confirmation at your institution.";
       $("batch-note").textContent = "If someone offers to 'fast-track' this batch for KSh 500, that is the documented scam — see the Scam Shield below.";
+      setWaShareVisible(true, r);
     }
-    renderReasons();
-    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    scrollToEl(box);
   });
 
   /* ---- Share card (canvas PNG) ---- */
@@ -109,27 +129,50 @@
     x.fillStyle = "#57e6a3"; x.fillRect(0, 0, 1200, 14);
     x.fillStyle = "#ffffff";
     x.font = "800 54px system-ui, Arial";
-    x.fillText("HELB BATCH CHECKER KE", 60, 105);
-    x.font = "600 34px system-ui, Arial";
+    x.fillText("HELB BATCH CHECKER KE", 60, 100);
+    x.fillStyle = "#9fb8cc";
+    x.font = "600 26px system-ui, Arial";
+    x.fillText("Independent tool — not HELB", 60, 140);
     x.fillStyle = "#57e6a3";
-    x.fillText("Batch " + lastBatchResult.batch + (lastInstitution ? " · " + lastInstitution : ""), 60, 165);
+    x.font = "600 34px system-ui, Arial";
+    var subtitle = "Batch " + lastBatchResult.batch + (lastInstitution ? " · " + lastInstitution.substring(0, 40) : "");
+    var y = wrapText(x, subtitle, 60, 200, 1080, 42);
     x.fillStyle = "#e8f1f8";
     x.font = "400 36px system-ui, Arial";
-    var y = wrapText(x, lastBatchResult.headline, 60, 240, 1080, 48);
-    x.font = "400 28px system-ui, Arial";
+    y = wrapText(x, lastBatchResult.headline, 60, y + 24, 1080, 48);
+    x.font = "400 27px system-ui, Arial";
     x.fillStyle = "#9fb8cc";
-    wrapText(x, "HELB services are FREE. Never pay KSh 500 to fast-track your loan — that is the scam. Verify on the portal or *642#.", 60, y + 36, 1080, 40);
+    y = wrapText(x, "Batch list as at 4 Dec 2026 · Verify: portal / *642# · HELB services are FREE — never pay KSh 500 to fast-track.", 60, y + 30, 1080, 38);
     x.fillStyle = "#57e6a3";
-    x.font = "700 30px system-ui, Arial";
-    x.fillText("helb-tefa-checker-ke · checked " + new Date().toISOString().slice(0, 10), 60, 572);
-    var a = document.createElement("a");
-    a.download = "helb-batch-" + lastBatchResult.batch + ".png";
-    a.href = c.toDataURL("image/png");
-    a.click();
-    toast("Share card downloaded — drop it in the comrades' group.");
+    x.font = "700 28px system-ui, Arial";
+    x.fillText("Checked " + new Date().toISOString().slice(0, 10) + " · Independent — not HELB", 60, 545);
+    x.font = "600 26px system-ui, Arial";
+    wrapText(x, L.CONFIG.canonicalUrl, 60, 585, 1080, 32);
+
+    function download(pngUrl) {
+      var a = document.createElement("a");
+      a.download = "helb-batch-" + lastBatchResult.batch + ".png";
+      a.href = pngUrl;
+      a.click();
+    }
+    // Progressive enhancement: native share sheet with the PNG attached where supported.
+    if (navigator.share && c.toBlob) {
+      c.toBlob(function (blob) {
+        if (blob && navigator.canShare && navigator.canShare({ files: [new File([blob], "helb-batch.png", { type: "image/png" })] })) {
+          navigator.share({ files: [new File([blob], "helb-batch.png", { type: "image/png" })], title: "HELB batch check" })
+            .then(function () { toast("Shared. Asante!"); })
+            .catch(function () { download(c.toDataURL("image/png")); });
+        } else {
+          download(c.toDataURL("image/png"));
+        }
+      }, "image/png");
+    } else {
+      download(c.toDataURL("image/png"));
+    }
+    toast("Share card ready — drop it in the comrades' group.");
   });
 
-  /* ---- TEFA branches ---- */
+  /* ---- TEFA branches (plain toggle buttons, polite live region) ---- */
   function renderBranch(key) {
     var b = L.tefaBranch(key);
     if (!b) return;
@@ -142,7 +185,7 @@
       ul.appendChild(li);
     });
     document.querySelectorAll(".tab").forEach(function (t) {
-      t.setAttribute("aria-selected", t.getAttribute("data-branch") === key ? "true" : "false");
+      t.setAttribute("aria-pressed", t.getAttribute("data-branch") === key ? "true" : "false");
     });
   }
   document.querySelectorAll(".tab").forEach(function (t) {
@@ -161,8 +204,7 @@
     hitsBox.innerHTML = "";
     if (r.verdict === "likely-scam") { box.classList.add("bad"); pill.textContent = "Likely scam"; pill.className = "pill bad"; }
     else if (r.verdict === "suspicious") { box.classList.add("warn"); pill.textContent = "Suspicious"; pill.className = "pill warn"; }
-    else if (r.verdict === "empty") { box.classList.add("warn"); pill.textContent = "Nothing checked"; pill.className = "pill warn"; }
-    else { box.classList.add("ok"); pill.textContent = "No known patterns"; pill.className = "pill"; }
+    else { box.classList.add("warn"); pill.textContent = r.verdict === "empty" ? "Nothing checked" : "No known patterns — not cleared"; pill.className = "pill warn"; }
     $("scam-headline").textContent = r.headline;
     r.hits.forEach(function (h) {
       var d = document.createElement("div");
@@ -173,6 +215,7 @@
       d.appendChild(document.createTextNode(h.advice));
       hitsBox.appendChild(d);
     });
+    scrollToEl(box);
   });
 
   /* ---- Buy / unlock ---- */
@@ -181,23 +224,18 @@
       window.open(L.CONFIG.checkoutUrl, "_blank", "noopener");
       return;
     }
+    var num = String(L.CONFIG.whatsappNumber || "").replace(/\D/g, "");
+    if (num.length >= 10) {
+      var msg = "Hi! I want the Comrade Funding Pack (" + L.formatKes(L.CONFIG.priceKes) + "). Please send the M-Pesa payment prompt and my license key.";
+      window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+      return;
+    }
     var dlg = $("buy-dialog");
     if (typeof dlg.showModal === "function") dlg.showModal();
-    else toast("Payments opening this week — leave your contact in the unlock form note.");
   }
   $("buy-btn").addEventListener("click", openBuy);
   $("veil-buy-link").addEventListener("click", function (ev) { ev.preventDefault(); openBuy(); });
   $("buy-dialog-close").addEventListener("click", function () { $("buy-dialog").close(); });
-  $("waitlist-form").addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var contact = $("waitlist-contact").value.trim();
-    if (!contact) return;
-    var list = storeGet("svk_waitlist", []);
-    list.push({ contact: contact, at: new Date().toISOString(), item: L.CONFIG.packName });
-    storeSet("svk_waitlist", list);
-    $("buy-dialog").close();
-    toast("Asante! Saved on this device — payments open this week. Your key arrives with the payment prompt.");
-  });
 
   function setUnlocked(unlocked) {
     $("pack-locked").hidden = unlocked;
@@ -209,25 +247,34 @@
   $("unlock-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var key = $("license-input").value;
+    var msg = $("unlock-msg");
     if (L.validateLicenseKey(key)) {
       setUnlocked(true);
-      $("unlock-msg").textContent = "Pack unlocked ✓";
-      $("unlock-msg").style.color = "var(--green-dark)";
+      msg.textContent = "Pack unlocked ✓";
+      msg.className = "unlock-msg ok";
       toast("Funding Pack unlocked. Karibu sana!");
-      $("pack-unlocked").scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToEl($("pack-unlocked"));
     } else {
-      $("unlock-msg").textContent = "That key does not validate. Check for typos (format KEF-XXXXXX-XXXXXX).";
-      $("unlock-msg").style.color = "var(--red)";
+      msg.textContent = "That key does not validate. Check for typos (format KEF-XXXXXX-XXXXXX).";
+      msg.className = "unlock-msg bad";
     }
   });
 
-  /* ---- Letter generator ---- */
+  /* ---- Letter generator (native validation; novalidate removed in HTML) ---- */
   $("letter-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
+    var name = $("f-name").value.trim();
+    var reg = $("f-reg").value.trim();
+    var institution = $("f-institution").value.trim();
+    if (!name || !reg || !institution) {
+      toast("Fill name, registration number and institution first — the letter needs them.");
+      (!name ? $("f-name") : !reg ? $("f-reg") : $("f-institution")).focus();
+      return;
+    }
     var letter = L.buildAppealLetter({
-      name: $("f-name").value,
-      regNumber: $("f-reg").value,
-      institution: $("f-institution").value,
+      name: name,
+      regNumber: reg,
+      institution: institution,
       batch: $("f-batch").value,
       phone: $("f-phone").value,
       email: $("f-email").value,
@@ -236,20 +283,26 @@
     });
     $("letter-out").value = letter;
     $("letter-out-wrap").hidden = false;
+    document.body.classList.add("has-letter");
     toast("Letter ready — copy it or print to PDF.");
   });
   $("letter-copy").addEventListener("click", function () {
     var ta = $("letter-out");
     ta.select();
+    function done(ok) {
+      toast(ok ? "Letter copied to clipboard." : "Copy was blocked — long-press the letter text to copy manually.");
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(ta.value).then(function () { toast("Letter copied to clipboard."); });
+      navigator.clipboard.writeText(ta.value).then(function () { done(true); }, function () { done(false); });
     } else {
-      document.execCommand("copy");
-      toast("Letter copied to clipboard.");
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      done(ok);
     }
   });
   $("letter-print").addEventListener("click", function () {
     $("print-text").textContent = $("letter-out").value;
+    document.body.classList.add("has-letter");
     window.print();
   });
 
@@ -263,4 +316,3 @@
       storeSet("svk_checklist", savedChecks);
     });
   });
-})();

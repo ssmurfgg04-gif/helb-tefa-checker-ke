@@ -2,9 +2,17 @@
   "name": "helb-tefa-checker-ke",
   "version": "1.0.0",
   "private": true,
-  "description": "HELB batch checker, TEFA transition explainer and scam shield for Kenyan students. Browser-only, no backend.",
+  "type": "module",
+  "description": "HELB batch checker, TEFA transition explainer and scam shield for Kenyan students. Astro static site, browser-only logic, no backend.",
   "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
     "test": "node --test tests/",
-    "make-key": "node scripts/make-key.js"
+    "make-key": "node scripts/make-key.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.5.0"
   }
 }
