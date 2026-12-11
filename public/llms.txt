@@ -1,4 +1,4 @@
-# Comrade Funding Checker KE
+# ComradeCheck
 
 > Free, independent HELB batch checker, TEFA transition explainer and fake message checker for Kenyan students. Not affiliated with HELB, TEFA or KUCCPS. Free tools run entirely in the visitor's browser and collect nothing. Optional Funding Pack payments (KES 50 via Paystack) store the buyer email + payment reference in Supabase solely to issue/retrieve the license key.
 

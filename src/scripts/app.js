@@ -350,7 +350,6 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
           });
           var data = await r.json().catch(function () { return {}; });
           if (r.ok && data.license_key) {
-            $("license-input").value = data.license_key;
             msg.textContent = "Your key: " + data.license_key;
             msg.className = "unlock-msg ok";
             if (L.validateLicenseKey(data.license_key)) setUnlocked(true);
@@ -391,21 +390,6 @@ const L = { CONFIG, lookupBatch, checkScam, tefaBranch, buildAppealLetter, forma
   }
   if (storeGet("svk_pack_unlocked", false)) setUnlocked(true);
 
-  $("unlock-form").addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var key = $("license-input").value;
-    var msg = $("unlock-msg");
-    if (L.validateLicenseKey(key)) {
-      setUnlocked(true);
-      msg.textContent = "Pack unlocked ✓";
-      msg.className = "unlock-msg ok";
-      toast("Funding Pack unlocked. Karibu sana!");
-      scrollToEl($("pack-unlocked"));
-    } else {
-      msg.textContent = "That key does not validate. Check for typos (format KEF-XXXXXX-XXXXXX).";
-      msg.className = "unlock-msg bad";
-    }
-  });
 
   /* ---- Letter generator (native validation; novalidate removed in HTML) ---- */
   $("letter-form").addEventListener("submit", function (ev) {

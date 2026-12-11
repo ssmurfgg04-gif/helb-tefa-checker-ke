@@ -174,3 +174,9 @@ Switch steps (owner, about 3 minutes in the Cloudflare dashboard):
 Support email: create `support@YOURDOMAIN` with Cloudflare Email Routing
 (free forwarding to your inbox, no mailbox server needed), then set
 `CONFIG.supportEmail` in `src/lib/logic.js` to that address.
+
+Manual recovery if a webhook is missed: the key is deterministic from
+reference + email. Mint it with `npm run make-key -- <reference+email>`,
+insert that key into `license_orders` for the buyer reference and email
+(SQL editor), and the buyer retrieves it below with the same pair. There is
+no separate paste-a-key form on the site by design: one path only.

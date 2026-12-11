@@ -7,7 +7,7 @@ import { CONFIG, formatKes } from "../lib/logic.js";
 // OpenGraph/Twitter, and JSON-LD injection via props.
 const SITE_URL = Astro.site?.origin ?? "https://ssmurfgg04-gif.github.io";
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
-const SITE_NAME = "Comrade Funding Checker KE";
+const SITE_NAME = "ComradeCheck";
 const DEFAULT_OG = "/og.png";
 
 const {
@@ -69,7 +69,7 @@ const baseUrl = import.meta.env.BASE_URL;
   <header class="top">
     <div class="wrap top-in">
       <div class="brand">
-        Comrade Funding Checker <span>KE</span><br>
+        ComradeCheck <span>KE</span><br>
         <small style="font-weight:500;font-size:11px;color:#9fb8cc">Independent student tool, not HELB</small>
       </div>
       <nav class="main" aria-label="Sections">
@@ -85,7 +85,7 @@ const baseUrl = import.meta.env.BASE_URL;
 
   <footer>
     <div class="wrap">
-      <p><b>Comrade Funding Checker KE</b> · Independent tool: not HELB · Free batch checker, TEFA guide &amp; scam shield · Funding Pack <span data-price>{formatKes(CONFIG.priceKes)}</span> one-time (honour-system key).</p>
+      <p><b>ComradeCheck</b> · Independent tool: not HELB · Free batch checker, TEFA guide &amp; scam shield · Funding Pack <span data-price>{formatKes(CONFIG.priceKes)}</span> one-time (honour-system key).</p>
       <p>Remember: HELB services are free. If someone asks you to pay for your loan, do not pay.</p>
     </div>
   </footer>

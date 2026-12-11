@@ -17,30 +17,23 @@ const supportText = CONFIG.supportEmail
       <span class="sr-only">Was:</span><span class="was-price">{formatKes(CONFIG.wasPriceKes)}</span>
       <span class="price" data-price>{price}</span>
       <span class="holiday-badge">Holiday launch offer</span>
-      <span class="price-note">one-time payment. No subscription.</span>
+      <span class="price-note">One-time payment.</span>
     </div>
     <ul class="pack-list">
-      <li><strong>Your TEFA report, printed.</strong> Your grace dates, monthly deduction caps and a simple checklist.</li>
-      <li><strong>Letter generator.</strong> A ready-to-print letter asking HELB to confirm your status in writing.</li>
-      <li><strong>Finance office checklist.</strong> What to ask before the January exams.</li>
-      <li><strong>Document list.</strong> Which papers to take, in order.</li>
-      <li><strong>Share it with your group.</strong> One key can be shared with your comrades. Buying also helps keep the free checker running.</li>
+      <li>Print your TEFA report.</li>
+      <li>Print a letter to HELB.</li>
+      <li>Finance office checklist.</li>
+      <li>Share the key with your group.</li>
     </ul>
     <button class="btn" id="buy-btn" type="button">Get the pack: <span data-price>{price}</span></button>
-    <p class="support-note">Help and lost keys: after you pay, your key shows on this site straight away. You can get it again below with your payment reference and email. Keep your Paystack receipt. If you paid but got no key after 10 minutes, {supportText} for a new key or a refund through Paystack.</p>
-    <form id="unlock-form" novalidate style="margin-top:18px">
-      <label for="license-input">Already bought? Enter your license key</label>
-      <input type="text" id="license-input" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="KEF-XXXXXX-XXXXXX" style="text-transform:uppercase">
-      <button class="btn secondary small" type="submit">Unlock pack</button>
-      <span id="unlock-msg" class="unlock-msg" role="status"></span>
-    </form>
+    <p class="support-note">After payment, your key appears here. Keep your payment reference and your email to get it again.</p>
     <div id="retrieve-wrap" style="margin-top:16px">
-      <p style="margin:0 0 6px"><strong>Already paid? Retrieve your key.</strong> Use the reference from your Paystack return URL/receipt plus the email you paid with:</p>
+      <p style="margin:0 0 6px"><strong>Unlock your pack:</strong></p>
       <label for="retrieve-reference">Payment reference</label>
       <input type="text" id="retrieve-reference" autocomplete="off" placeholder="SVK-…">
-      <label for="retrieve-email">Buyer email</label>
+      <label for="retrieve-email">Email you paid with</label>
       <input type="email" id="retrieve-email" autocomplete="email" placeholder="you@example.com">
-      <button class="btn secondary small" id="retrieve-btn" type="button">Retrieve my key</button>
+      <button class="btn secondary small" id="retrieve-btn" type="button">Unlock pack</button>
       <span id="retrieve-msg" class="unlock-msg" role="status"></span>
     </div>
   </div>
