@@ -1,3 +1,14 @@
-name = "helb-tefa-checker"
-pages_build_output_dir = "dist"
-compatibility_date = "2026-12-01"
+name = "comradecheck"
+compatibility_date = "2026-12-08"
+observability = { enabled = true }
+
+[assets]
+directory = "dist"
+
+[[routes]]
+pattern = "comradecheck.co.ke"
+custom_domain = true
+
+[[routes]]
+pattern = "www.comradecheck.co.ke"
+custom_domain = true

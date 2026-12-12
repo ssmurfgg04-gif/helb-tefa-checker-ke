@@ -9,4 +9,4 @@ Key facts (checked 11 Dec 2026):
 - Scam alert (Citizen Digital, 8 Dec 2026): SMS messages demanding KSh 500 to fast-track HELB disbursement are scams. HELB services are entirely free.
 
 Pages:
-- [HELB Batch Checker + TEFA Guide](https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/): batch lookup with copyable group list, TEFA explainer by student type, message and error decoder, transition calculator, documents checklist, personal deadlines with Google Calendar links, FAQ, sources.
+- [HELB Batch Checker + TEFA Guide](https://comradecheck.co.ke/): batch lookup with copyable group list, TEFA explainer by student type, message and error decoder, transition calculator, documents checklist, personal deadlines with Google Calendar links, FAQ, sources.

@@ -10,7 +10,7 @@ import Documents from "../components/Documents.astro";
 import Deadlines from "../components/Deadlines.astro";
 import { FAQS, CONFIG, FUNDING_FACTS, formatKes } from "../lib/logic.js";
 
-const SITE = "https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/";
+const SITE = new URL(import.meta.env.BASE_URL, Astro.site).href;
 
 // WebApplication schema -> rich-result eligibility for the tool (SmartVAT pattern).
 const webAppSchema = {

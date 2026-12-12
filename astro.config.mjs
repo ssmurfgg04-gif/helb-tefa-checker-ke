@@ -10,8 +10,8 @@ export default defineConfig({
   // Production target is Cloudflare Pages (see README "Deployment").
   // PUBLIC_SITE_URL / PUBLIC_BASE override these on Cloudflare once the
   // custom domain is live; defaults keep the current GitHub Pages URL exact.
-  site: process.env.PUBLIC_SITE_URL || "https://ssmurfgg04-gif.github.io",
-  base: process.env.PUBLIC_BASE || "/helb-tefa-checker-ke",
+  site: process.env.PUBLIC_SITE_URL || "https://comradecheck.co.ke",
+  base: process.env.PUBLIC_BASE || "/",
   trailingSlash: "always",
   integrations: [
     sitemap({

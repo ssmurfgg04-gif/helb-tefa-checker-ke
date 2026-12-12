@@ -27,6 +27,7 @@ const supportText = CONFIG.supportEmail
     </ul>
     <button class="btn" id="buy-btn" type="button">Get the pack: <span data-price>{price}</span></button>
     <p class="support-note">After payment, your pack opens on this page by itself. Keep your payment reference in case you switch devices.</p>
+    {CONFIG.supportEmail && (<p class="support-note">Support: <a href={`mailto:${CONFIG.supportEmail}`}>{CONFIG.supportEmail}</a></p>)}
     <p id="auto-return-msg" class="unlock-msg" role="status"></p>
     <details id="retrieve-details" style="margin-top:14px">
       <summary style="cursor:pointer;font-weight:600;color:var(--navy)">Already paid on another device? Enter your payment reference</summary>

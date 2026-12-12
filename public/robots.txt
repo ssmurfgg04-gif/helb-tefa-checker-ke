@@ -31,4 +31,4 @@ Allow: /
 User-agent: Perplexity-User
 Allow: /
 
-Sitemap: https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/sitemap-index.xml
+Sitemap: https://comradecheck.co.ke/sitemap-index.xml

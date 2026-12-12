@@ -41,11 +41,11 @@
     paystackRetrieveUrl: "https://zjhdgumfeakcfodqcqzx.supabase.co/functions/v1/paystack-retrieve",
     paystackVerifyUrl: "https://zjhdgumfeakcfodqcqzx.supabase.co/functions/v1/paystack-verify",
     // Optional public support email shown to buyers. Leave empty until set.
-    supportEmail: "",
+    supportEmail: "support@comradecheck.co.ke",
     priceKes: 50,
     wasPriceKes: 499,
     packName: "Comrade Funding Pack",
-    canonicalUrl: "https://ssmurfgg04-gif.github.io/helb-tefa-checker-ke/"
+    canonicalUrl: "https://comradecheck.co.ke/"
   };
 
   // Batches reported processed/disbursed as at 4 Dec 2026.
